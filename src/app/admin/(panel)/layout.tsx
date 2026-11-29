@@ -5,7 +5,11 @@ import { logout } from '../actions';
 
 export const dynamic = 'force-dynamic';
 
-const ITEMS = [{ href: '/admin/parametros', label: 'Parámetros' }];
+const ITEMS = [
+  { href: '/admin/cargar', label: 'Cargar vehículos' },
+  { href: '/admin/enchufables', label: 'Enchufables' },
+  { href: '/admin/parametros', label: 'Parámetros' },
+];
 
 export default async function PanelLayout({ children }: { children: ReactNode }) {
   await requireAdmin();
