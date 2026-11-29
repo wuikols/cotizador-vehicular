@@ -38,6 +38,17 @@ it('lee un .xlsx con las mismas columnas', async () => {
   expect(result.vehicles[0]).toMatchObject({ cit: 'AA1', nox: 0.019, rendimiento: 11.6, vigencia: '2021-07-13' });
 });
 
+it('rechaza un .xlsx que al descomprimirse es gigante', async () => {
+  const bomb = new Uint8Array(zipSync({ 'xl/worksheets/sheet1.xml': new Uint8Array(61 * 1024 * 1024) }));
+  expect(bomb.length).toBeLessThan(1024 * 1024);
+  await expect(readSiiFile(new File([bomb], 'datos.xlsx'))).rejects.toThrow('demasiado grande al abrirlo');
+});
+
+it('rechaza archivos con demasiadas filas', async () => {
+  const rows = csv + '\r\n' + 'a\r\n'.repeat(100_001);
+  await expect(readSiiFile(new File([rows], 'datos.csv'))).rejects.toThrow('demasiadas filas');
+});
+
 it('rechaza otros formatos, archivos enormes y archivos sin vehículos', async () => {
   await expect(readSiiFile(new File(['x'], 'datos.pdf'))).rejects.toThrow('Sube un archivo .csv o .xlsx');
   await expect(readSiiFile(new File([new Uint8Array(4 * 1024 * 1024 + 1)], 'datos.csv'))).rejects.toThrow('más de 4 MB');
