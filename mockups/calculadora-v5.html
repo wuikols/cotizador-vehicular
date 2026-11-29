@@ -1,0 +1,778 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cotizador vehicular (mock v5)</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#101828;--sub:#475467;--muted:#667085;--line:#e4e7ec;--soft:#f2f4f7;--bg:#f9fafb;--card:#fff;--brand:#3538cd;--brand-soft:#eef4ff;--ok:#067647;--ok-soft:#ecfdf3;--warn:#b54708;--nav:#0c111d}
+*{box-sizing:border-box}
+body{margin:0;font:400 14px/1.5 Geist,system-ui,sans-serif;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+nav{background:var(--nav);color:#d0d5dd;padding:20px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;font-size:15px;padding:0 8px 18px}
+.logo i{width:30px;height:30px;border-radius:8px;background:var(--brand);display:grid;place-items:center;font-style:normal}
+nav button{all:unset;cursor:pointer;display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:8px;font-weight:500}
+nav button:hover{background:#1d2939}
+nav button[aria-current=page]{background:#1d2939;color:#fff}
+nav button:focus-visible{outline:2px solid #84adff}
+nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav hr{border:0;border-top:1px solid #1d2939;margin:10px 8px}
+.who{margin-top:auto;display:flex;gap:10px;align-items:center;padding:8px}
+.who b{display:block;color:#fff;font-weight:600}
+.avatar{width:34px;height:34px;border-radius:50%;background:#344054;display:grid;place-items:center;color:#fff;font-weight:600}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;background:var(--card);border-bottom:1px solid var(--line);padding:16px 28px}
+h1{margin:0;font-size:20px;letter-spacing:-.01em}
+.top p{margin:0;color:var(--muted)}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{background:var(--soft);border-radius:999px;padding:6px 12px;font-weight:500;color:var(--sub)}
+input,select{width:100%;font:500 14px Geist,sans-serif;color:var(--ink);background:#fff;border:1px solid #d0d5dd;border-radius:8px;padding:9px 12px;box-shadow:0 1px 2px #1018280d}
+input:focus,select:focus{outline:none;border-color:#84adff;box-shadow:0 0 0 4px #2e90fa2e}
+button.btn{font:600 14px Geist,sans-serif;border:1px solid #d0d5dd;background:#fff;color:#344054;border-radius:8px;padding:10px 14px;cursor:pointer}
+button.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+button.btn:focus-visible{outline:3px solid #84adff}
+label{display:block;font-weight:500;color:#344054;margin-bottom:5px;font-size:13px}
+.view{padding:24px 28px;max-width:1180px;margin:0 auto}
+[hidden]{display:none!important}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:20px;align-items:start}
+.stack{display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 3px #1018280f}
+.card>header{padding:14px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.card h2{margin:0;font-size:15px}
+.body{padding:20px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.badge{border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;background:var(--brand-soft);color:var(--brand)}
+.specs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.specs div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.specs span{display:block;font-size:12px;color:var(--muted)}
+.specs b{font-size:15px;font-weight:600}
+.checks{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px}
+.check{display:flex;gap:8px;align-items:center;margin:0;cursor:pointer}
+.check input{width:16px;height:16px;box-shadow:none;accent-color:var(--brand)}
+.money{position:relative}
+.money i{position:absolute;left:12px;top:50%;translate:0 -50%;font-style:normal;color:var(--muted)}
+.money input{padding-left:26px;text-align:right}
+.offer{margin-top:18px;border-top:1px dashed #d0d5dd;padding-top:16px}
+.offer .money input{font-size:30px;font-weight:700;letter-spacing:-.02em;padding:10px 16px 10px 44px;border:2px solid var(--brand)}
+.offer .money i{left:18px;font-size:22px;font-weight:600}
+.offer small{display:block;text-align:right;color:var(--muted);margin-top:6px}
+.summary{position:sticky;top:20px;overflow:hidden}
+.total{padding:22px 20px 18px;border-bottom:1px solid var(--line)}
+.total span{color:var(--muted);font-weight:500}
+.total strong{display:block;font-size:38px;line-height:1.2;letter-spacing:-.03em}
+.bar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--soft);margin:14px 0 10px;gap:2px}
+.bar i{display:block;min-width:2px}
+.legend{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--sub)}
+.legend b{color:var(--ink)}
+.group{padding:14px 20px 4px;font-size:13px;font-weight:600;color:var(--muted)}
+.row{display:grid;grid-template-columns:10px 1fr 122px;gap:10px;align-items:center;padding:10px 20px}
+.row p{margin:0;font-weight:500}
+.row small{display:block;color:var(--muted);font-size:12px}
+.dot{width:10px;height:10px;border-radius:3px}
+.val{text-align:right;font-weight:600;font-size:15px}
+.val.free{color:var(--ok);background:var(--ok-soft);border-radius:999px;justify-self:end;padding:2px 10px;font-size:12px}
+.row .money input{padding-top:6px;padding-bottom:6px}
+.actions{display:grid;grid-template-columns:1fr auto;gap:10px;padding:16px 20px;border-top:1px solid var(--line);background:var(--bg)}
+.drop{border:2px dashed #d0d5dd;border-radius:12px;padding:36px 20px;text-align:center;background:var(--bg)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.stats div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stats span{color:var(--muted);display:block}
+.stats b{font-size:24px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:11px 20px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;color:var(--muted);font-weight:600;background:var(--bg)}
+.scroll{overflow-x:auto}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--nav)}
+.login form{width:min(380px,100%);background:#fff;border-radius:16px;padding:32px;display:grid;gap:16px}
+.mock{color:var(--warn);font-size:12px;text-align:center;padding:0 16px 20px}
+.strip{margin-left:auto;max-width:480px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px 18px;color:var(--muted);font-size:13px}
+.strip b{color:var(--ink);font-weight:600}
+.where{flex-basis:100%;text-align:right;font-size:12px}
+@media print{.strip{display:none}}
+@media (max-width:760px){.strip{margin-left:0;justify-content:flex-start}.where{text-align:left}}
+#matches{border:1px solid #d0d5dd;border-radius:8px;margin-top:6px;overflow:hidden;background:#fff;box-shadow:0 12px 24px #1018281a}
+#count{display:block;padding:7px 12px;background:var(--bg);border-bottom:1px solid var(--line);color:var(--muted)}
+#results{list-style:none;margin:0;padding:0;max-height:300px;overflow-y:auto}
+#results li{padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--soft)}
+#results li b{display:block;font-weight:500}
+#results li small{color:var(--muted)}
+#results li:hover,#results li[aria-selected=true]{background:var(--brand-soft)}
+.drop-select{position:relative}
+#monthBtn{display:flex;justify-content:space-between;align-items:center;width:100%;font:500 14px Geist,sans-serif;color:var(--ink);background:#fff;border:1px solid #d0d5dd;border-radius:8px;padding:10px 12px;cursor:pointer;box-shadow:0 1px 2px #1018280d}
+#monthBtn:focus-visible,#monthBtn[aria-expanded=true]{outline:none;border-color:#84adff;box-shadow:0 0 0 4px #2e90fa2e}
+#monthBtn svg{width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:rotate .15s}
+#monthBtn[aria-expanded=true] svg{rotate:180deg}
+#monthList{position:absolute;z-index:10;inset:calc(100% + 6px) 0 auto 0;list-style:none;margin:0;padding:6px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 24px #1018281f}
+#monthList li{display:flex;justify-content:space-between;padding:9px 10px;border-radius:6px;cursor:pointer}
+#monthList li:hover,#monthList li.on{background:var(--soft)}
+#monthList li[aria-selected=true]{color:var(--brand);font-weight:600}
+#monthList li[aria-selected=true]::after{content:"✓"}
+#search.picked{font-weight:600;border-color:var(--brand);background:var(--brand-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%233538cd' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 9 4 4 7-8'/%3E%3C/svg%3E") no-repeat right 12px center;padding-right:40px}
+#matches+.specs,.specs{margin-top:14px}
+.locked input{background:var(--bg);border-color:transparent;box-shadow:none;color:var(--sub);cursor:default;pointer-events:none}
+#v-calc{max-width:1600px}
+.calc{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.calc>.stack{display:contents}
+#v-calc .two{grid-template-columns:1fr}
+#v-calc .specs{grid-template-columns:1fr 1fr}
+@media (max-width:1180px){.calc{grid-template-columns:1fr 1fr}.summary{grid-column:1/-1;position:static}}
+@media (max-width:760px){.calc{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.app{grid-template-columns:minmax(0,1fr)}nav{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:8px}nav .logo,nav hr,.who{display:none}.view,.top{padding:16px}.two,.stats{grid-template-columns:1fr}.specs{grid-template-columns:1fr 1fr}.total strong{font-size:32px}}
+@media print{nav,.top .tools,.actions,.mock{display:none}.app{display:block}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style id="v3">
+:root{--ink:#0e1222;--sub:#3f4660;--muted:#6b7288;--line:#e6e8f2;--soft:#eef0f8;--bg:#f4f5fb;--card:#fff;--brand:#5b4bff;--brand-soft:#efedff;--glow:#5b4bff33}
+body{font-family:Manrope,system-ui,sans-serif;background:radial-gradient(900px 480px at 8% -8%,#dcd7ff 0,transparent 65%),radial-gradient(800px 420px at 100% 0,#d3efff 0,transparent 60%),var(--bg);background-attachment:fixed}
+input,select,button.btn,#monthBtn{font-family:Manrope,system-ui,sans-serif}
+.top{background:transparent;border:0;max-width:1592px;margin:0 auto;padding:26px 32px 4px}
+h1{font-size:30px;font-weight:800;letter-spacing:-.035em}
+.strip{max-width:none;gap:8px;align-items:center}
+.strip>span{background:#ffffffb8;border:1px solid #fff;border-radius:999px;padding:6px 14px;box-shadow:0 2px 10px #1b1f4a0d}
+.strip .where{flex-basis:auto;background:transparent;border:0;box-shadow:none;width:100%;padding:0 4px}
+.view{max-width:1592px;padding:18px 32px}
+.calc{gap:20px;counter-reset:step}
+.card{border:1px solid #fff;border-radius:24px;box-shadow:0 20px 50px -24px #1b1f4a40,0 2px 8px #1b1f4a0a}
+.card>header{border:0;padding:22px 24px 0}
+.card h2{font-size:18px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.calc>.stack>.card h2::before{counter-increment:step;content:counter(step);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand);font-size:13px}
+.body{padding:20px 24px 24px}
+input,#monthBtn{border-radius:14px;border-color:var(--line);background:#f8f9fd;box-shadow:none;padding:13px 16px}
+input:focus{background:#fff;border-color:var(--brand);box-shadow:0 0 0 4px var(--glow)}
+.money input{padding-left:28px}
+#monthBtn{padding:13px 16px}
+#monthList,#matches{border-radius:16px;border-color:var(--line);box-shadow:0 24px 48px -12px #1b1f4a40}
+#search.picked{background-color:var(--brand-soft)}
+.specs div{background:#f8f9fd;border:0;border-radius:16px;padding:14px 16px}
+.specs div:last-child{grid-column:span 2}
+.specs b{font-size:16px;font-weight:800}
+.offer{border:0;padding:0;margin-top:20px}
+.offer .money input{font-size:36px;font-weight:800;border:0;border-radius:20px;padding:22px 20px 22px 52px;background:linear-gradient(#f4f2ff,#f4f2ff) padding-box;box-shadow:inset 0 0 0 2px var(--glow)}
+.offer .money input:focus{box-shadow:inset 0 0 0 2px var(--brand),0 0 0 5px var(--glow)}
+.offer .money i{left:22px;color:var(--brand);font-size:26px;font-weight:800}
+.offer small{text-align:center;font-size:13px;margin-top:10px}
+/* el resumen es la pieza oscura: ahí está la respuesta */
+.summary{--ink:#fff;--sub:#c9cdea;--muted:#9aa0c3;--line:#ffffff17;--soft:#ffffff1c;--bg:#ffffff0a;background:linear-gradient(165deg,#1d1a4d,#0e1030 55%,#0b0d22);color:#fff;border:0;top:88px}
+.total{padding:28px 24px 22px}
+.total strong{font-size:44px;font-weight:800;letter-spacing:-.045em;background:linear-gradient(90deg,#fff,#b9d9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bar{height:10px}
+#bCar{background:linear-gradient(90deg,#7b6dff,#22c3ee)!important}
+.group{padding:18px 24px 4px}
+.row{padding:11px 24px}
+.val{font-size:16px;font-weight:800}
+.val.free{background:#0f3d2e;color:#6ee7b7}
+.summary input{background:#ffffff0f;border-color:#ffffff17;color:#fff;border-radius:12px;padding-top:8px!important;padding-bottom:8px!important}
+.summary input:focus{background:#ffffff1a;border-color:#8f84ff}
+.summary .locked input{background:transparent;border-color:transparent;color:#c9cdea}
+.actions{background:transparent;padding:18px 24px 24px}
+button.btn{border-radius:999px;padding:12px 18px;font-weight:700}
+button.btn.primary{background:linear-gradient(135deg,#5b4bff,#7a3cf0);border:0;box-shadow:0 10px 24px -8px #5b4bffaa}
+.summary button.btn:not(.primary){background:transparent;border-color:#ffffff30;color:#fff}
+.stats div{border:1px solid #fff;border-radius:20px;box-shadow:0 14px 34px -22px #1b1f4a40}
+th{background:#f8f9fd}
+.login{background:radial-gradient(700px 500px at 20% 10%,#5b4bff66,transparent 60%),radial-gradient(700px 500px at 90% 90%,#12b5e555,transparent 60%),#0b0d22}
+.login form{border-radius:28px}
+@media (max-width:1180px){.summary{position:static}}
+@media print{body{background:#fff}.summary{box-shadow:none}}
+.who-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.who-fields em{font-style:normal;font-weight:400;color:var(--muted)}
+button.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+#missing{margin:0;padding:0 24px 18px;color:#fbbf7a;font-size:13px}
+#missing:empty{display:none}
+#doc{display:none}
+@media print{
+  @page{margin:18mm}
+  .app,.login{display:none!important}
+  body{background:#fff;color:#000}
+  #doc{display:block;font-size:12pt}
+  #doc header{border-bottom:2px solid #000;margin-bottom:14pt}
+  #doc h1{font-size:18pt;margin:0 0 4pt}
+  #doc dl{display:grid;grid-template-columns:130pt 1fr;gap:4pt 12pt;margin:0 0 14pt}
+  #doc dt{color:#555}#doc dd{margin:0;font-weight:600}
+  #doc table{width:100%;border-collapse:collapse}
+  #doc td{padding:6pt 0;border-bottom:1px solid #ccc;white-space:normal;color:#000}
+  #doc td:last-child{text-align:right}
+  #doc tr.sum td{font-weight:800;font-size:15pt;border-top:2px solid #000;border-bottom:0}
+  #doc .legal{margin-top:18pt;color:#555;font-size:9.5pt}
+}
+</style>
+<style id="v5">
+.app{grid-template-columns:248px minmax(0,1fr)}
+nav{margin:12px 0 12px 12px;height:calc(100vh - 24px);top:12px;border-radius:24px;padding:18px 12px;background:#ffffffc9;backdrop-filter:blur(14px);border:1px solid #fff;box-shadow:0 20px 50px -24px #1b1f4a40;color:var(--sub);gap:6px}
+nav .logo{color:var(--ink);font-weight:800;padding:0 6px 20px}
+.logo i{border-radius:50%;background:linear-gradient(135deg,#5b4bff,#12b5e5);color:#fff;width:34px;height:34px}
+nav button{border-radius:999px;padding:11px 14px;font-weight:600}
+nav button:hover{background:var(--soft)}
+nav button[aria-current=page]{background:var(--ink);color:#fff}
+nav hr{border-color:var(--line)}
+#access{border:1px solid var(--line);background:#fff;justify-content:center}
+.top{padding-top:28px;align-items:flex-start}
+.summary{top:20px}
+@media (min-width:1181px){.strip{max-width:600px;gap:6px}.strip>span{padding:5px 11px;white-space:nowrap}}
+@media (max-width:760px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  nav{position:static;height:auto;margin:8px;flex-direction:row;overflow-x:auto;border-radius:999px;padding:6px}
+  nav .logo,nav hr{display:none}
+  nav button{white-space:nowrap}
+  #access{margin:0 0 0 auto!important}
+}
+@media print{.app{display:none!important}}
+</style>
+<style id="merged">
+/* Vehículo y oferta en una sola tarjeta, de la misma altura que la del total */
+.calc{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:stretch;gap:20px}
+.calc>.stack{display:flex;flex-direction:column;background:#fff;border:1px solid #fff;border-radius:24px;box-shadow:0 20px 50px -24px #1b1f4a40,0 2px 8px #1b1f4a0a}
+.calc>.stack>.card{background:transparent;border:0;border-radius:0;box-shadow:none}
+.calc>.stack>.card+.card{flex:1;border-top:1px solid var(--line)}
+.calc>.stack>.card>.body{padding-bottom:22px}
+#v-calc .specs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.summary{position:static;grid-column:auto}
+@media (min-width:901px){
+  .stack .offer{margin-top:16px}
+}
+@media (max-width:900px){.calc{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){#v-calc .specs{grid-template-columns:1fr 1fr}}
+</style>
+<style id="compact">
+.calc{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);max-width:1080px;margin:0 auto}
+.calc>.stack>.card{flex:1;display:flex;flex-direction:column}
+.calc>.stack>.card>.body{flex:1;display:flex;flex-direction:column}
+.calc>.stack>.card h2::before{content:none}
+#v-calc .specs{grid-template-columns:repeat(3,minmax(0,1fr))}
+#v-calc .specs>div:last-child{grid-column:auto}
+#v-calc .specs>div{padding:12px}
+#v-calc .specs .month-cell{background:none;border:0;padding:0;display:flex;flex-direction:column;justify-content:center}
+.month-cell>label{font-size:12px;color:var(--muted);margin:0 0 4px}
+#v-calc .specs .month-cell .drop-select{background:none;border:0;padding:0;border-radius:0}
+#v-calc .specs .month-cell #monthBtn span{display:inline;font-size:13px;color:var(--ink)}
+.month-cell #monthBtn{padding:9px 10px}
+.stack .offer{margin-top:24px;padding-top:0}
+.stack .offer .money input{padding-top:34px!important;padding-bottom:34px!important}
+@media (max-width:900px){.calc{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){#v-calc .specs{grid-template-columns:1fr 1fr}}
+</style>
+<style id="even">
+/* ocho casillas iguales que llenan la tarjeta sin agrandarla */
+#v-calc .specs.even{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:12px;margin-top:16px}
+#v-calc .specs.even>div{display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0;margin:0;padding:10px 16px;background:#f8f9fd;border:2px solid transparent;border-radius:16px;grid-column:auto}
+#v-calc .specs.even>div>span,#v-calc .specs.even>div>label{font-size:12px;font-weight:500;color:var(--muted);margin:0}
+#v-calc .specs.even b{font-size:18px!important;font-weight:800;line-height:1.35;color:var(--ink);overflow-wrap:anywhere;white-space:pre-line}
+#v-calc .specs.even #net{font-size:15px!important}
+#v-calc .specs.even .drop-select{background:none;border:0;padding:0}
+#v-calc .specs.even #monthBtn{background:none;border:0;box-shadow:none;padding:0;font-size:18px;font-weight:800}
+#v-calc .specs.even #monthBtn span{display:inline;font-size:18px;font-weight:800;color:var(--ink)}
+#v-calc .specs.even>.month-cell:focus-within,#v-calc .specs.even>.price-cell{border-color:var(--brand)}
+#v-calc .specs.even>.price-cell{background:var(--brand-soft)}
+#v-calc .specs.even .money{display:block;background:none;border:0;padding:0;border-radius:0}
+#v-calc .specs.even .money i{left:0;font-style:normal;font-size:18px;font-weight:800;color:var(--brand)}
+#v-calc .specs.even .money input{width:100%;font-size:18px!important;font-weight:800;text-align:left;background:none;border:0;box-shadow:none;padding:0 0 0 18px!important;border-radius:0}
+#v-calc .specs.even>.price-cell:focus-within{box-shadow:0 0 0 4px var(--glow)}
+@media (max-width:900px){#v-calc .specs.even{grid-auto-rows:minmax(72px,auto)}}
+@media (max-width:420px){#v-calc .specs.even{grid-template-columns:1fr}}
+</style>
+<style id="list">
+.edit-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+#v-calc .edit-row>div{display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0;min-height:84px;padding:12px 16px;border:2px solid var(--brand);border-radius:16px;background:var(--brand-soft)}
+#v-calc .edit-row label{font-size:12px;font-weight:500;color:var(--muted);margin:0}
+#v-calc .edit-row>div:focus-within{box-shadow:0 0 0 4px var(--glow)}
+#v-calc .edit-row .drop-select{position:relative}
+#v-calc .edit-row #monthBtn{background:none;border:0;box-shadow:none;padding:0;font-size:20px;font-weight:800}
+#v-calc .edit-row #monthBtn span{font-size:20px;font-weight:800;color:var(--ink)}
+#v-calc .edit-row .money{display:block}
+#v-calc .edit-row .money i{left:0;font-size:20px;font-weight:800;color:var(--brand)}
+#v-calc .edit-row .money input{width:100%;font-size:20px!important;font-weight:800;text-align:left;background:none;border:0;box-shadow:none;padding:0 0 0 20px!important;border-radius:0}
+#net{margin:8px 2px 0;font-size:13px;color:var(--muted);text-align:right;white-space:pre-wrap;min-height:20px}
+.data-title{margin:18px 0 4px;font-size:13px;font-weight:700;color:var(--muted)}
+#v-calc .specs.rows{flex:1;display:flex;flex-direction:column;gap:0;margin:0}
+#v-calc .specs.rows>div{flex:1;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:16px;min-height:40px;padding:0 2px;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0}
+#v-calc .specs.rows>div:last-child{border-bottom:0}
+#v-calc .specs.rows>div>span{font-size:14px;color:var(--muted);margin:0}
+#v-calc .specs.rows b{font-size:15px!important;font-weight:700;color:var(--ink);text-align:right;overflow-wrap:anywhere}
+@media (max-width:420px){.edit-row{grid-template-columns:1fr}}
+/* selectores neutros: blanco y gris; el color aparece solo al usarlos */
+#v-calc .edit-row>div,#v-calc #search,#v-calc #search.picked{background-color:#fff;border:1px solid #d5d9e6;color:var(--ink);box-shadow:0 1px 2px #1b1f4a0d}
+#v-calc .edit-row>div:hover,#v-calc #search:hover{border-color:#b4bacd}
+#v-calc .edit-row>div:focus-within,#v-calc #search:focus{border-color:var(--ink);box-shadow:0 0 0 3px #0e12221a}
+#v-calc .edit-row .money i{color:var(--muted)}
+#v-calc #search.picked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%230e1222' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 9 4 4 7-8'/%3E%3C/svg%3E")}
+#monthList li[aria-selected=true]{color:var(--ink)}
+/* paleta neutra en grafito: sirve para cualquier automotora */
+:root{--ink:#14171c;--sub:#3d434d;--muted:#6a717d;--line:#e3e5e9;--soft:#eef0f2;--bg:#f3f4f6;--brand:#1f2630;--brand-soft:#eceef1;--glow:#1f263024}
+body{background:var(--bg)}
+.card,.calc>.stack,nav,.strip>span{box-shadow:0 16px 40px -26px #14171c3d,0 1px 4px #14171c0d}
+.logo i{background:#1f2630!important}
+.summary{--sub:#d3d7de;--muted:#a2a9b5;background:linear-gradient(165deg,#2a323e,#1a1f27 55%,#14181f)}
+.total strong{background:none;-webkit-text-fill-color:#fff;color:#fff}
+#bCar{background:#e8eaee!important}
+#bTax{background:#f0a23b!important}
+#bExp{background:#7b8494!important}
+button.btn.primary{background:#1f2630;box-shadow:none}
+.summary button.btn.primary{background:#fff;color:#14181f}
+nav button[aria-current=page]{background:#1f2630}
+.badge{background:var(--brand-soft);color:var(--brand)}
+#results li:hover,#results li[aria-selected=true]{background:var(--soft)}
+input:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--glow)}
+.login{background:#1a1f27}
+</style>
+<style id="params">.param-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}@media (max-width:760px){.param-grid{grid-template-columns:1fr}}</style>
+<style id="themes">
+/* Día: el resumen es claro, solo se distingue por un fondo apenas más gris */
+.summary{--ink:#14171c;--sub:#3d434d;--muted:#6a717d;--line:#e3e5e9;--soft:#eef0f2;background:#fbfbfc!important;color:var(--ink);border:1px solid var(--line)!important;box-shadow:0 16px 40px -26px #14171c3d,0 1px 4px #14171c0d}
+.summary .total strong{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
+#bCar{background:#4b5563!important}
+#bTax{background:#d9a05b!important}
+#bExp{background:#c3c8d0!important}
+.summary .dot[style*="f79009"]{background:#d9a05b!important}
+.summary .dot[style*="98a2b3"]{background:#c3c8d0!important}
+.summary input{background:#fff!important;border-color:var(--line)!important;color:var(--ink)!important}
+.summary .locked input{background:transparent!important;border-color:transparent!important;color:var(--muted)!important}
+.summary .actions{background:transparent}
+.summary button.btn.primary{background:#2b323d!important;color:#fff!important}
+.summary button.btn:not(.primary){background:#fff;border-color:var(--line);color:var(--ink)}
+.summary .val.free{background:#e8f5ee;color:#15704b}
+#missing{color:#9a5b13!important}
+#theme{margin-top:auto}
+
+/* Noche */
+:root{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--ink:#e8eaee;--sub:#c3c8d1;--muted:#949ba8;--line:#2b303a;--soft:#232833;--bg:#101217;--card:#181b22;--brand:#e8eaee;--brand-soft:#232833;--glow:#e8eaee26}
+[data-theme=dark] body{background:var(--bg)!important;color:var(--ink)}
+[data-theme=dark] nav,[data-theme=dark] .card,[data-theme=dark] .calc>.stack,[data-theme=dark] .strip>span,[data-theme=dark] .stats div,[data-theme=dark] .login form{background:var(--card)!important;border-color:var(--line)!important;color:var(--sub);box-shadow:none}
+[data-theme=dark] .calc>.stack>.card{border:0!important;background:transparent!important}
+[data-theme=dark] .strip>span.where{background:transparent!important;border:0!important;color:var(--muted)}
+[data-theme=dark] .summary{--ink:#e8eaee;--sub:#c3c8d1;--muted:#949ba8;--line:#2b303a;--soft:#232833;background:#1c2028!important}
+[data-theme=dark] input,[data-theme=dark] #monthList,[data-theme=dark] #matches,[data-theme=dark] #v-calc .edit-row>div,[data-theme=dark] #v-calc #search,[data-theme=dark] #v-calc #search.picked{background-color:#13161c!important;border-color:var(--line)!important;color:var(--ink)!important}
+[data-theme=dark] #v-calc .edit-row input,[data-theme=dark] #v-calc .edit-row #monthBtn{background:transparent!important;border:0!important}
+[data-theme=dark] #v-calc .edit-row>div:focus-within,[data-theme=dark] #v-calc #search:focus{border-color:#6b7385!important}
+[data-theme=dark] #v-calc #search.picked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%23e8eaee' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 9 4 4 7-8'/%3E%3C/svg%3E")!important}
+[data-theme=dark] .summary .locked input{background:transparent!important;border-color:transparent!important;color:var(--muted)!important}
+[data-theme=dark] #count,[data-theme=dark] th,[data-theme=dark] .drop,[data-theme=dark] .badge{background:var(--soft)!important;color:var(--sub);border-color:var(--line)}
+[data-theme=dark] label,[data-theme=dark] td{color:var(--sub)}
+[data-theme=dark] #bCar{background:#aab1be!important}
+[data-theme=dark] #bExp{background:#4b5260!important}
+[data-theme=dark] .summary .dot[style*="98a2b3"]{background:#4b5260!important}
+[data-theme=dark] button.btn,[data-theme=dark] #access{background:var(--card)!important;border-color:var(--line)!important;color:var(--ink)!important}
+[data-theme=dark] button.btn.primary,[data-theme=dark] .summary button.btn.primary{background:#e8eaee!important;border-color:#e8eaee!important;color:#14171c!important}
+[data-theme=dark] nav button{color:var(--sub)}
+[data-theme=dark] nav button[aria-current=page]{background:var(--soft)!important;color:var(--ink)}
+[data-theme=dark] nav .logo,[data-theme=dark] h1,[data-theme=dark] h2{color:var(--ink)}
+[data-theme=dark] .logo i{background:#e8eaee!important;color:#14171c}
+[data-theme=dark] #missing{color:#e0ad6e!important}
+[data-theme=dark] .summary .val.free{background:#123a2b;color:#7fd7ac}
+@media print{body,[data-theme=dark] body{background:#fff!important;color:#000!important}[data-theme=dark] #doc td{color:#000!important}}
+</style>
+</head>
+<body>
+
+<div class="login" id="login" hidden>
+  <form id="loginForm">
+    <div class="logo" style="color:var(--ink);padding:0"><i style="color:#fff">C</i> Cotizador vehicular</div>
+    <div><h1>Acceso administrador</h1><p style="margin:4px 0 0;color:var(--muted)">Solo para el administrador.</p></div>
+    <div><label for="user">Correo</label><input id="user" type="email" autocomplete="username" placeholder="nombre@empresa.cl"></div>
+    <div><label for="pass">Clave</label><input id="pass" type="password" autocomplete="current-password" placeholder="Tu clave"></div>
+    <button class="btn primary">Ingresar</button>
+    <button class="btn" type="button" id="back">Volver a la calculadora</button>
+    <small style="color:var(--warn)">Mock: no valida datos. Presiona Ingresar.</small>
+  </form>
+</div>
+
+<div class="app" id="app">
+<nav aria-label="Principal">
+  <div class="logo"><i>C</i> Cotizador vehicular</div>
+  <button data-view="calc" aria-current="page"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg>Calculadora</button>
+  <hr>
+  <button data-view="live"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>En vivo</button>
+  <button data-view="files"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Cargar vehículos</button>
+  <button data-view="plug"><svg viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></svg>Enchufables</button>
+  <button data-view="params"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Parámetros</button>
+  <button id="access" style="margin-top:auto"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Acceso administrador</span></button>
+</nav>
+
+<div>
+  <div class="top home">
+    <div><h1 id="title">Calculadora</h1><p id="subtitle">Gastos de compra de un vehículo nuevo</p></div>
+    <div class="strip">
+      <span>UF <b>$41.426,11</b></span><span>UTM <b id="utm"></b></span><span>Dólar <b>$1.037,91</b></span><span>IPC octubre <b>0,5 %</b></span>
+      <span class="where">Ubicación aproximada: Santiago, Región Metropolitana (ejemplo)</span>
+    </div>
+  </div>
+
+  <main class="view" id="v-calc">
+    <div class="calc">
+      <div class="stack">
+        <section class="card">
+          <header><h2>Vehículo y oferta</h2></header>
+          <div class="body">
+            <label for="search">Buscar por marca, modelo o CIT</label>
+            <input id="search" placeholder="Ej: Suzuki Baleno" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+            <div id="matches" hidden><small id="count" aria-live="polite"></small><ul id="results" role="listbox"></ul></div>
+            <div hidden>
+              <div><label for="brand">Marca</label><select id="brand"></select></div>
+              <div><label for="model">Modelo</label><select id="model"></select></div>
+            </div>
+            <div class="specs even">
+              <div><span>Tipo</span><b id="sType"></b></div>
+              <div><span>Tipo ley</span><b id="sLaw"></b></div>
+              <div><span>Rendimiento urbano</span><b id="sRend"></b></div>
+              <div><span>NOx</span><b id="sNox"></b></div>
+              <div><span>Código CIT</span><b id="sCit"></b></div>
+              <div class="month-cell"><label id="monthLabel" for="monthBtn">Mes de factura y pago</label><div class="drop-select"><button type="button" id="monthBtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="monthLabel monthBtn"><span></span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><ul id="monthList" role="listbox" aria-labelledby="monthLabel" tabindex="-1" hidden></ul></div><select id="month" hidden><option value="10">Octubre 2026</option><option value="11" selected>Noviembre 2026</option><option value="12">Diciembre 2026</option></select></div>
+              <div class="price-cell"><label for="price">Precio ofrecido</label><div class="money"><i>$</i><input id="price" inputmode="numeric" value="18.990.000"></div></div>
+              <div><span>Detalle del precio</span><b id="net"></b></div>
+            </div>
+            <div class="checks">
+              <label class="check" hidden><input type="checkbox" id="phev"> Híbrido enchufable</label>
+              <label class="check" id="fixedWrap"><input type="checkbox" id="fixed"> Activo fijo de empresa con IVA</label>
+            </div>
+            
+          </div>
+        </section>
+        
+      </div>
+
+      <aside class="card summary" aria-live="polite">
+        <div class="total">
+          <span>Total a pagar por el cliente</span>
+          <strong id="total"></strong>
+          <div class="bar" aria-hidden="true"><i id="bCar" style="background:var(--brand)"></i><i id="bTax" style="background:#f79009"></i><i id="bExp" style="background:#98a2b3"></i></div>
+          <div class="legend"><span>Vehículo <b id="tCar"></b></span><span>Gastos <b id="tExp"></b></span></div>
+        </div>
+        <div class="group">Impuestos</div>
+        <div class="row"><span class="dot" style="background:#f79009"></span><div><p>Impuesto verde</p><small id="ivWhy"></small></div><div class="val" id="iv"></div></div>
+        <div class="row"><span class="dot" style="background:#f79009"></span><div><p>Permiso de circulación</p><small id="pcWhy"></small></div><div class="val" id="pc"></div></div>
+        <div class="group">Gastos de inscripción y entrega</div>
+        <div class="row"><span class="dot" style="background:#98a2b3"></span><div><p>Inscripción y placas</p><small>Registro Civil 2026. Valor fijo</small></div><div class="money locked"><i>$</i><input class="exp" id="reg" aria-label="Inscripción, valor fijo" value="89.560" readonly tabindex="-1"></div></div>
+        <div class="row"><span class="dot" style="background:#98a2b3"></span><div><p>SOAP</p><small id="soapWhy"></small></div><div class="money"><i>$</i><input class="exp" id="soap" aria-label="SOAP" inputmode="numeric"></div></div>
+        <div class="row"><span class="dot" style="background:#98a2b3"></span><div><p>TAG</p><small>Contrato</small></div><div class="money"><i>$</i><input class="exp" id="tag" aria-label="TAG" inputmode="numeric" value="15.000"></div></div>
+        <div class="row"><span class="dot" style="background:#98a2b3"></span><div><p>Gastos administrativos</p><small>Concesionario</small></div><div class="money"><i>$</i><input class="exp" id="adm" aria-label="Gastos administrativos" inputmode="numeric" value="50.000"></div></div>
+        <div class="actions"><button class="btn primary" id="printBtn" onclick="print()">Imprimir o guardar PDF</button><button class="btn" onclick="resetOffer()">Limpiar</button></div>
+        <p id="missing" role="status"></p>
+      </aside>
+    </div>
+  </main>
+
+  <main class="view" id="v-live" hidden>
+    <div class="stats"><div><span>Conectados ahora</span><b>3</b></div><div><span>Consultas hoy</span><b>27</b></div><div><span>Vehículo más consultado hoy</span><b style="font-size:16px">Suzuki Baleno</b></div><div><span>Ciudades activas</span><b>2</b></div></div>
+    <section class="card"><header><h2>Quién está consultando</h2><span class="badge">Datos de ejemplo</span></header><div class="scroll"><table>
+      <tr><th>Visitante</th><th>Ubicación aproximada</th><th>Vehículo</th><th>Precio ofrecido</th><th>Última actividad</th></tr>
+      <tr><td>Visitante 1</td><td>Santiago</td><td>Suzuki Baleno 1.5 ISG 5MT</td><td>$18.990.000</td><td>Ahora</td></tr>
+      <tr><td>Visitante 2</td><td>Santiago</td><td>Kia Stonic 1.0T MHEV 6MT</td><td>$17.790.000</td><td>Hace 20 s</td></tr>
+      <tr><td>Visitante 3</td><td>Viña del Mar</td><td>Toyota RAV4 2.5 PHEV AWD</td><td>$29.990.000</td><td>Hace 1 min</td></tr>
+    </table></div></section>
+  </main>
+
+  <main class="view" id="v-files" hidden>
+    <div class="stats"><div><span>Vehículos cargados</span><b>9.421</b></div><div><span>Marcas</span><b id="brandCount">—</b></div><div><span>Filas con error</span><b>1</b></div><div><span>Última carga</span><b>—</b></div></div>
+    <section class="card"><header><h2>Archivo del SII</h2></header><div class="body"><div class="drop"><p style="margin:0 0 12px"><b>Arrastra aquí el archivo CSV o Excel</b><br><span style="color:var(--muted)">Antes de aplicar verás cuántos vehículos cambian.</span></p><button class="btn primary">Seleccionar archivo</button></div></div></section>
+  </main>
+
+  <main class="view" id="v-plug" hidden>
+    <section class="card">
+      <header><h2>Híbridos enchufables</h2><span class="badge" id="plugCount"></span></header>
+      <div class="body">
+        <p style="margin:0 0 12px;color:var(--sub)">Los vehículos marcados pagan el porcentaje rebajado del permiso de circulación. Marca solo los que se enchufan.</p>
+        <input id="plugSearch" placeholder="Buscar por marca, modelo o CIT" aria-label="Buscar vehículo" autocomplete="off">
+        <small id="plugInfo" style="display:block;margin-top:8px;color:var(--muted)"></small>
+      </div>
+      <div class="scroll"><table><thead><tr><th>Enchufable</th><th>Marca</th><th>Modelo</th><th>Código CIT</th></tr></thead><tbody id="plugRows"></tbody></table></div>
+    </section>
+  </main>
+
+  <main class="view" id="v-params" hidden>
+    <section class="card" style="margin-bottom:16px"><header><h2>Gastos que fija el administrador</h2></header><div class="body"><p style="margin:0 0 14px;color:var(--muted)">Son los valores con que parte cada cotización.</p><div class="param-grid"><div><label for="regAdmin">Inscripción y placas</label><div class="money"><i>$</i><input id="regAdmin" inputmode="numeric" value="89.560"></div></div><div><label for="soapAuto">SOAP automóvil</label><div class="money"><i>$</i><input id="soapAuto" inputmode="numeric" value="8.790"></div></div><div><label for="soapPickup">SOAP camioneta</label><div class="money"><i>$</i><input id="soapPickup" inputmode="numeric" value="13.890"></div></div><div><label for="soapVan">SOAP furgón</label><div class="money"><i>$</i><input id="soapVan" inputmode="numeric" value="15.180"></div></div><div><label for="tagAdmin">TAG</label><div class="money"><i>$</i><input id="tagAdmin" inputmode="numeric" value="15.000"></div></div><div><label for="admAdmin">Gastos administrativos</label><div class="money"><i>$</i><input id="admAdmin" inputmode="numeric" value="50.000"></div></div></div></div></section>
+    <section class="card"><header><h2>UTM</h2><span class="badge">Se actualiza sola</span></header><div class="body"><p style="margin:0;color:var(--muted)">No requiere acción. Se consulta cada día; si la consulta falla, aquí aparecerá un aviso para corregir el valor.</p></div><div class="scroll"><table><tr><th>Mes 2026</th><th>UTM</th></tr><tr><td>Septiembre</td><td>$71.721</td></tr><tr><td>Octubre</td><td>$72.151</td></tr><tr><td>Noviembre</td><td>$72.440</td></tr><tr><td>Diciembre</td><td>$72.802</td></tr></table></div></section>
+  </main>
+
+
+  <p class="mock">Mock de diseño: precios de ejemplo, catálogo completo del archivo, SOAP sin confirmar.</p>
+</div>
+</div>
+
+<div id="doc"></div>
+<script src="vehiculos.js"></script>
+<script>
+const V=VEHICULOS;
+// Enchufables: parte con los que dicen PHEV; el administrador ajusta el resto
+const PLUGIN=new Set(V.filter(v=>/PHEV/i.test(v[2])).map(v=>v[0]));
+const UTM={8:71649,9:71721,10:72151,11:72440,12:72802};
+const NAMES={8:'agosto',9:'septiembre',10:'octubre'};
+const $=id=>document.getElementById(id);
+const num=id=>+$(id).value.replace(/\D/g,'')||0;
+const fmt=n=>Math.round(n).toLocaleString('es-CL');
+const clp=n=>'$'+fmt(n);
+const car=()=>V.find(v=>v[0]===$('model').value);
+
+function fillBrands(){$('brand').innerHTML=[...new Set(V.map(v=>v[1]))].sort().map(b=>`<option>${b}</option>`).join('');$('brand').value='Kia';fillModels()}
+function fillModels(){const list=V.filter(v=>v[1]===$('brand').value),times={};list.forEach(v=>times[v[2]]=(times[v[2]]||0)+1);$('model').innerHTML=list.map(v=>`<option value="${v[0]}">${v[2]}${times[v[2]]>1?' · '+v[0]:''}</option>`).join('');pickModel()}
+function pickModel(){
+  const [cit,,name,law,,,nox,rend,type]=car();
+  $('sType').textContent=type;
+  $('search').value=`${car()[1]} ${name}`;$('search').classList.add('picked');
+  $('sLaw').textContent=law;$('sCit').textContent=cit;
+  $('sRend').textContent=rend?rend.toLocaleString('es-CL')+' km/l':'No aplica';
+  $('sNox').textContent=nox?nox.toLocaleString('es-CL',{maximumFractionDigits:5})+' g/km':'No aplica';
+  $('phev').checked=PLUGIN.has(cit);
+  $('fixed').checked=false;$('fixedWrap').style.display=law==='Camioneta'?'flex':'none';
+  $('soap').value=fmt(num(law==='Camioneta'?'soapPickup':law==='Furgon cerrado'?'soapVan':'soapAuto'));
+  $('soapWhy').textContent='Según tipo: '+law.toLowerCase();
+  calc();
+}
+
+function calc(){
+  if(!car()){ // sin vehículo elegido no se calcula nada
+    $('utm').textContent=clp(UTM[+$('month').value]);
+    ['iv','pc'].forEach(i=>{$(i).textContent='—';$(i).classList.remove('free')});
+    ['ivWhy','pcWhy'].forEach(i=>$(i).textContent='Elige un vehículo');
+    $('net').textContent=num('price')?`Sin IVA ${clp(num('price')/1.19)}  |  IVA ${clp(num('price')-Math.round(num('price')/1.19))}`:'';
+    $('tExp').textContent=$('tCar').textContent=$('total').textContent=clp(0);
+    return;
+  }
+  const [,,,law,load,seats,nox,rend]=car();
+  const month=+$('month').value, price=num('price');
+  const utmPay=UTM[month], utmPc=UTM[month-2];
+  $('utm').textContent=clp(utmPay);
+  $('net').textContent=`Sin IVA ${clp(price/1.19)}  |  IVA ${clp(price-Math.round(price/1.19))}`;
+
+  const why=law==='Electrico'?'Exento: propulsión eléctrica':law==='Furgon cerrado'?'Exento: furgón cerrado':load>=2000?'Exento: carga de 2.000 kg o más':seats>9?'Exento: más de 9 asientos':$('fixed').checked&&law==='Camioneta'?'Exento: activo fijo':'';
+  // El SII redondea el impuesto en UTM a 2 decimales antes de convertir a pesos
+  const ivUtm=why?0:Math.round(((rend?35/rend:0)+120*nox)*(price*6e-8)*100)/100;
+  const noData=!why&&!rend&&!nox; // fila sin datos: no se calcula
+  const iv=noData?0:Math.round(ivUtm*utmPay);
+  $('iv').textContent=why?'Exento':noData?'Sin datos':clp(iv);$('iv').classList.toggle('free',!!why);
+  $('ivWhy').textContent=why||(noData?'El archivo no trae datos para este vehículo':'')||`${ivUtm.toLocaleString('es-CL',{minimumFractionDigits:2})} UTM, sobre el precio ofrecido`;
+
+  let u=price/utmPc,annual=0,prev=0;
+  for(const [top,rate] of [[60,.01],[120,.02],[250,.03],[400,.04],[Infinity,.045]]){annual+=Math.max(0,Math.min(u,top)-prev)*rate;prev=top}
+  const months=13-month, electric=law==='Electrico'||$('phev').checked;
+  const pc=price?Math.max(annual*months/12,.5)*utmPc*(electric?.25:1):0;
+  $('pc').textContent=clp(pc);
+  $('pcWhy').textContent=`Sobre ${clp(price)}, ${months} ${months===1?'mes':'meses'}, UTM de ${NAMES[month-2]}`+(electric?', paga 25 %':'');
+
+  const exp=Math.round(iv)+Math.round(pc)+num('reg')+num('soap')+num('tag')+num('adm');
+  $('tExp').textContent=clp(exp);$('tCar').textContent=clp(price);$('total').textContent=clp(price+exp);
+}
+
+$('brand').onchange=fillModels;$('model').onchange=pickModel;
+['month','phev','fixed'].forEach(i=>$(i).onchange=calc);
+$('price').oninput=calc;
+document.querySelectorAll('.exp').forEach(e=>e.oninput=calc);
+// Formato en pesos mientras se escribe, conservando la posición del cursor
+document.querySelectorAll('.money input').forEach(e=>e.addEventListener('input',()=>{
+  const before=e.value.slice(0,e.selectionStart).replace(/\D/g,'').length;
+  const digits=e.value.replace(/\D/g,'');
+  e.value=digits?fmt(+digits):'';
+  let pos=0;for(let n=0;n<before&&pos<e.value.length;pos++)if(/\d/.test(e.value[pos]))n++;
+  e.setSelectionRange(pos,pos);
+}));
+fillBrands();
+checkReady();
+
+// Navegación, búsqueda y barra de composición (solo en esta versión)
+const TITLES={calc:['Calculadora','Gastos de compra de un vehículo nuevo'],live:['En vivo','Solo administrador'],files:['Cargar vehículos','Solo administrador'],plug:['Híbridos enchufables','Solo administrador'],params:['Parámetros','Solo administrador']};
+let admin=false;
+function setAdmin(on){
+  admin=on;
+  document.querySelectorAll('nav [data-view]:not([data-view=calc]), nav hr').forEach(x=>x.hidden=!on);
+  $('access').querySelector('span').textContent=on?'Salir':'Acceso administrador';
+  if(!on)document.querySelector('nav [data-view=calc]').click();
+}
+const showLogin=on=>{$('login').hidden=!on;$('app').hidden=on};
+$('access').onclick=()=>admin?setAdmin(false):showLogin(true);
+$('back').onclick=()=>showLogin(false);
+$('loginForm').onsubmit=e=>{e.preventDefault();showLogin(false);setAdmin(true)};
+document.querySelectorAll('nav [data-view]').forEach(b=>b.onclick=()=>{
+  const v=b.dataset.view;
+  document.querySelectorAll('nav [data-view]').forEach(x=>x.removeAttribute('aria-current'));b.setAttribute('aria-current','page');
+  Object.keys(TITLES).forEach(k=>$('v-'+k).hidden=k!==v);
+  [$('title').textContent,$('subtitle').textContent]=TITLES[v];document.querySelector('.top').classList.toggle('home',v==='calc');
+});
+setAdmin(false);
+// Lista desplegable por coincidencia: cada palabra escrita reduce los resultados
+const norm=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const INDEX=V.map(v=>[norm(`${v[1]} ${v[2]} ${v[0]}`),v]);
+let found=[],active=-1;
+function closeList(){$('matches').hidden=true;$('search').setAttribute('aria-expanded','false');active=-1}
+function search(){
+  const words=norm($('search').value).split(/\s+/).filter(Boolean);
+  if(!words.length)return closeList();
+  const all=INDEX.filter(([t])=>words.every(w=>t.includes(w)));
+  found=all.slice(0,50).map(x=>x[1]);active=found.length?0:-1;
+  $('count').textContent=!all.length?'Sin coincidencias':all.length>50?`${all.length} coincidencias, se muestran 50. Sigue escribiendo.`:`${all.length} ${all.length===1?'coincidencia':'coincidencias'}`;
+  $('results').replaceChildren(...found.map((v,i)=>{
+    const li=document.createElement('li'),b=document.createElement('b'),sm=document.createElement('small');
+    li.role='option';b.textContent=`${v[1]} ${v[2]}`;sm.textContent=`${v[8]} · ${v[3]} · ${v[0]}`;li.append(b,sm);
+    li.onmousedown=e=>{e.preventDefault();choose(i)};
+    return li;
+  }));
+  $('matches').hidden=false;$('search').setAttribute('aria-expanded','true');mark();
+}
+function mark(){[...$('results').children].forEach((li,i)=>{li.setAttribute('aria-selected',i===active);if(i===active)li.scrollIntoView({block:'nearest'})})}
+function choose(i){
+  const v=found[i];if(!v)return;
+  $('brand').value=v[1];fillModels();$('model').value=v[0];pickModel();
+  closeList();$('search').blur();
+}
+// El campo muestra el vehículo elegido; si no se elige otro, recupera su nombre
+$('search').oninput=()=>{$('search').classList.remove('picked');search()};
+$('search').onfocus=()=>$('search').select();
+$('search').onblur=()=>{
+  closeList();
+  const v=car();
+  $('search').value=v?`${v[1]} ${v[2]}`:'';
+  $('search').classList.toggle('picked',!!v);
+};
+$('search').onkeydown=e=>{
+  if($('matches').hidden)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();active=Math.max(0,Math.min(found.length-1,active+(e.key==='ArrowDown'?1:-1)));mark()}
+  else if(e.key==='Enter'){e.preventDefault();choose(active)}
+  else if(e.key==='Escape')closeList();
+};
+// Desplegable de mes con estilo propio; el <select> oculto sigue guardando el valor
+const monthBtn=$('monthBtn'),monthList=$('monthList');
+let hover=0;
+function paintMonth(){
+  const m=$('month');
+  monthBtn.querySelector('span').textContent=m.options[m.selectedIndex].text;
+  monthList.replaceChildren(...[...m.options].map((o,i)=>{
+    const li=document.createElement('li');
+    li.role='option';li.textContent=o.text;li.setAttribute('aria-selected',i===m.selectedIndex);li.classList.toggle('on',i===hover);
+    li.onmousedown=e=>{e.preventDefault();pickMonth(i)};
+    return li;
+  }));
+}
+function openMonth(on){hover=$('month').selectedIndex;monthList.hidden=!on;monthBtn.setAttribute('aria-expanded',on);paintMonth()}
+function pickMonth(i){$('month').selectedIndex=i;$('month').dispatchEvent(new Event('change'));openMonth(false)}
+monthBtn.onclick=()=>openMonth(monthList.hidden);
+monthBtn.onblur=()=>openMonth(false);
+monthBtn.onkeydown=e=>{
+  if(monthList.hidden){if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();openMonth(true)}return}
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();hover=Math.max(0,Math.min($('month').length-1,hover+(e.key==='ArrowDown'?1:-1)));paintMonth()}
+  else if(e.key==='Enter'||e.key===' '){e.preventDefault();pickMonth(hover)}
+  else if(e.key==='Escape')openMonth(false);
+};
+paintMonth();
+$('brandCount').textContent=new Set(V.map(v=>v[1])).size;
+const CANDIDATE=/PHEV|REEV|\bi?DM\b|E-?Hybrid|plug/i;
+function paintPlugin(){
+  const words=norm($('plugSearch').value).split(/\s+/).filter(Boolean);
+  const all=words.length?INDEX.filter(([t])=>words.every(w=>t.includes(w))).map(x=>x[1]):V.filter(v=>CANDIDATE.test(v[2]));
+  $('plugCount').textContent=`${PLUGIN.size} marcados`;
+  $('plugInfo').textContent=(words.length?`${all.length} coincidencias`:`${all.length} posibles enchufables según su nombre`)+(all.length>50?', se muestran 50. Usa el buscador.':'');
+  $('plugRows').replaceChildren(...all.slice(0,50).map(v=>{
+    const tr=document.createElement('tr'),box=document.createElement('input');
+    box.type='checkbox';box.checked=PLUGIN.has(v[0]);box.setAttribute('aria-label',`Enchufable: ${v[1]} ${v[2]}`);
+    box.style.cssText='width:16px;height:16px;box-shadow:none;accent-color:var(--brand)';
+    box.onchange=()=>{
+      box.checked?PLUGIN.add(v[0]):PLUGIN.delete(v[0]);
+      $('plugCount').textContent=`${PLUGIN.size} marcados`;
+      if(car()&&car()[0]===v[0]){$('phev').checked=box.checked;calc()}
+    };
+    [box,v[1],v[2],v[0]].forEach(c=>{const td=document.createElement('td');td.append(c);tr.append(td)});
+    return tr;
+  }));
+}
+$('plugSearch').oninput=paintPlugin;
+paintPlugin();
+// Gastos que fija el administrador: pasan a ser el valor por defecto de la calculadora
+[['regAdmin','reg'],['tagAdmin','tag'],['admAdmin','adm']].forEach(([from,to])=>$(from).addEventListener('input',()=>{
+  $(to).value=$(to).defaultValue=$(from).value;if(car())calc();
+}));
+['soapAuto','soapPickup','soapVan'].forEach(i=>$(i).addEventListener('input',()=>{if(car())pickModel()}));
+// Qué falta para poder entregar la cotización al cliente
+function missing(){
+  const m=+$('month').value, list=[];
+  if(!car())list.push('elegir el vehículo');
+  if(!num('price'))list.push('el precio ofrecido');
+  if($('iv').textContent==='Sin datos')list.push('datos del vehículo para el impuesto verde (avisa al administrador)');
+  if(!UTM[m]||!UTM[m-2])list.push('la UTM del mes');
+  if(car()&&!$('soap').value)list.push('el SOAP');
+  return list;
+}
+function checkReady(){
+  const list=missing();
+  $('printBtn').disabled=!!list.length;
+  $('missing').textContent=list.length?'Para imprimir falta: '+list.join(', ')+'.':'';
+}
+// Documento que se imprime: solo lo que el cliente debe ver
+function buildDoc(){
+  const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n};
+  const doc=$('doc'),list=missing();
+  if(list.length){doc.replaceChildren(el('h1','Cotización incompleta'),el('p','Falta: '+list.join(', ')+'.'));return}
+  const month=$('month').options[$('month').selectedIndex].text, v=car();
+  const head=el('header');head.append(el('h1','Cotización de vehículo nuevo'),el('p','Fecha: '+new Date().toLocaleDateString('es-CL')));
+  const info=el('dl');
+  [['Vehículo',`${v[1]} ${v[2]}`],['Código CIT',v[0]],['Facturación y pago',month]]
+    .filter(x=>x[1]).forEach(([k,val])=>info.append(el('dt',k),el('dd',val)));
+  const table=el('table');
+  const row=(k,val,cls)=>{const tr=el('tr','',cls);tr.append(el('td',k),el('td',val));table.append(tr)};
+  const money=id=>clp(num(id));
+  row('Precio del vehículo',clp(num('price')));
+  row('Impuesto verde',$('iv').textContent);
+  row('Permiso de circulación',$('pc').textContent);
+  row('Inscripción y placas',money('reg'));
+  row('SOAP',money('soap'));
+  row('TAG',money('tag'));
+  row('Gastos administrativos',money('adm'));
+  row('Total a pagar',$('total').textContent,'sum');
+  doc.replaceChildren(head,info,table,el('p',`Valores estimados para facturar y pagar en ${month.toLowerCase()}. Impuesto verde y permiso de circulación se calculan con la UTM vigente y pueden variar si cambia el mes, el precio o la normativa. El cobro definitivo lo determinan la factura, el SII y la municipalidad.`,'legal'));
+}
+addEventListener('beforeprint',buildDoc);
+new MutationObserver(checkReady).observe($('total'),{childList:true});
+['input','change','click'].forEach(t=>document.addEventListener(t,()=>setTimeout(checkReady)));
+function resetOffer(){
+  ['price','search','soap'].forEach(i=>$(i).value='');
+  closeList();
+  $('model').selectedIndex=-1;
+  $('search').classList.remove('picked');
+  ['sType','sLaw','sRend','sNox','sCit'].forEach(i=>$(i).textContent='—');
+  $('phev').checked=$('fixed').checked=false;$('fixedWrap').style.display='none';
+  $('soapWhy').textContent='Según tipo de vehículo';
+  ['reg','tag','adm'].forEach(i=>$(i).value=$(i).defaultValue);
+  $('month').value='11';paintMonth();calc();
+}
+function paintBar(){
+  const total=num2('total'),car=num2('tCar'),tax=num2('iv')+num2('pc');
+  const set=(id,v)=>$(id).style.width=(total?v/total*100:0)+'%';
+  set('bCar',car);set('bTax',tax);set('bExp',total-car-tax);
+}
+const num2=id=>+$(id).textContent.replace(/\D/g,'')||0;
+new MutationObserver(paintBar).observe($('total'),{childList:true});paintBar();
+</script>
+<script>
+// Reordena la tarjeta: lo que el vendedor edita queda junto; los datos del SII, en lista
+(()=>{
+  const specs=document.querySelector('.specs.even');
+  const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n};
+  const edit=el('div','edit-row');
+  edit.append(specs.querySelector('.month-cell'),specs.querySelector('.price-cell'));
+  const net=$('net'), netCell=net.parentElement;
+  const line=el('p');line.id='net';line.textContent=net.textContent;
+  netCell.remove();
+  specs.before(edit,line,el('p','data-title','Datos del vehículo'));
+  specs.className='specs rows';
+})();
+</script>
+<script>
+// Modo día/noche: parte según el equipo y recuerda la elección
+(()=>{
+  const root=document.documentElement, nav=document.querySelector('nav'), access=$('access');
+  const btn=document.createElement('button');btn.id='theme';btn.type='button';
+  btn.innerHTML='<svg viewBox="0 0 24 24"></svg><span></span>';
+  const ICONS={dark:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>',light:'<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>'};
+  const apply=theme=>{
+    root.dataset.theme=theme;
+    btn.querySelector('svg').innerHTML=ICONS[theme];
+    btn.querySelector('span').textContent=theme==='dark'?'Modo día':'Modo noche';
+  };
+  let saved=null;try{saved=localStorage.getItem('tema')}catch{}
+  apply(saved||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+  btn.onclick=()=>{const next=root.dataset.theme==='dark'?'light':'dark';apply(next);try{localStorage.setItem('tema',next)}catch{}};
+  access.style.marginTop='0';
+  nav.insertBefore(btn,access);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculadora de compra (mock)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,600;112,800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14213a;--muted:#5c6880;--bg:#eef1f6;--card:#fff;--line:#dde2ec;--blue:#2450d8;--green:#0f7a55;--amber:#8a5a00;--r:14px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 Figtree,system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 24px;background:var(--card);border-bottom:1px solid var(--line)}
+h1{margin:0;font:800 18px/1.2 Archivo,sans-serif}
+h2{margin:0 0 14px;font:600 15px Archivo,sans-serif}
+.meta{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:13px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:20px;max-width:1120px;margin:20px auto;padding:0 16px}
+section,.summary{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.col{display:grid;gap:16px;align-content:start}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+input,select{width:100%;font:500 15px Figtree,sans-serif;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+:focus-visible{outline:3px solid #9db4ff;outline-offset:1px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.specs{display:grid;grid-template-columns:repeat(4,1fr);margin-top:14px;border-top:1px solid var(--line);padding-top:12px;gap:8px}
+.specs b{display:block;font:600 15px Archivo,sans-serif}
+.specs span{font-size:12px;color:var(--muted)}
+.money{position:relative}
+.money i{position:absolute;left:12px;top:50%;translate:0 -50%;font-style:normal;color:var(--muted)}
+.money input{padding-left:26px;text-align:right;font-variant-numeric:tabular-nums}
+.offer{margin-top:16px;background:#f2f5ff;border:2px solid var(--blue);border-radius:12px;padding:14px 16px}
+.offer label{color:var(--blue);font-weight:600}
+.offer input{border:0;background:transparent;font:800 34px Archivo,sans-serif;padding:0 0 0 30px;text-align:left}
+.offer i{left:0;font:800 28px Archivo,sans-serif;color:var(--ink)}
+.offer small{color:var(--muted)}
+.check{display:flex;gap:8px;align-items:center;margin:14px 0 0;color:var(--ink);font-size:14px}
+.check input{width:17px;height:17px}
+.summary{position:sticky;top:16px;align-self:start;padding:0;overflow:hidden}
+.total{background:var(--ink);color:#fff;padding:20px}
+.total span{font-size:13px;color:#b9c3da}
+.total strong{display:block;font:800 40px/1.15 Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.split{display:flex;justify-content:space-between;margin-top:12px;border-top:1px solid #35436a;padding-top:10px;font-size:14px}
+.rows{padding:6px 20px 14px}
+.row{display:grid;grid-template-columns:1fr 130px;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.row p{margin:0;font-weight:600}
+.row small{display:block;color:var(--muted);font-size:12px}
+.row .val{text-align:right;font:600 16px Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.row .val.free{color:var(--green)}
+.row .money input{padding-top:6px;padding-bottom:6px}
+.actions{display:flex;gap:10px;padding:0 20px 20px}
+button{flex:1;font:600 14px Figtree,sans-serif;border-radius:9px;padding:11px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink)}
+button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.note{color:var(--amber);font-size:12px;text-align:center;margin:0 0 20px;padding:0 16px}
+@media (max-width:860px){main{grid-template-columns:minmax(0,1fr)}.summary{position:static}header{padding:12px 16px}}
+@media (max-width:520px){.grid2{grid-template-columns:1fr}.specs{grid-template-columns:1fr 1fr}.total strong{font-size:32px}.offer input{font-size:28px}}
+@media print{header .meta select,.actions,.note{display:none}body{background:#fff}.total{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Calculadora de compra de vehículo nuevo</h1>
+  <div class="meta">
+    <label for="month" style="margin:0">Mes de factura y pago</label>
+    <select id="month" style="width:auto"><option value="10">Octubre 2026</option><option value="11" selected>Noviembre 2026</option><option value="12">Diciembre 2026</option></select>
+    <span id="utm"></span>
+  </div>
+</header>
+
+<main>
+<div class="col">
+  <section>
+    <h2>Vehículo</h2>
+    <div class="grid2">
+      <div><label for="brand">Marca</label><select id="brand"></select></div>
+      <div><label for="model">Modelo</label><select id="model"></select></div>
+    </div>
+    <div class="specs">
+      <div><span>Tipo</span><b id="sLaw"></b></div>
+      <div><span>Rendimiento urbano</span><b id="sRend"></b></div>
+      <div><span>NOx</span><b id="sNox"></b></div>
+      <div><span>Código CIT</span><b id="sCit" style="font-size:12px"></b></div>
+    </div>
+    <label class="check"><input type="checkbox" id="phev"> Es híbrido enchufable</label>
+    <label class="check" id="fixedWrap"><input type="checkbox" id="fixed"> Compra de empresa con IVA, queda como activo fijo</label>
+  </section>
+
+  <section>
+    <h2>Oferta del vendedor</h2>
+    <div class="grid2">
+      <div><label for="list">Precio de lista</label><div class="money"><i>$</i><input id="list" inputmode="numeric" value="18.990.000"></div></div>
+      <div><label for="disc">Descuento del vendedor</label><div class="money"><i>$</i><input id="disc" inputmode="numeric" value="500.000"></div></div>
+      <div><label for="brandBonus">Bono marca</label><div class="money"><i>$</i><input id="brandBonus" inputmode="numeric" value="700.000"></div></div>
+      <div><label for="finBonus">Bono financiamiento</label><div class="money"><i>$</i><input id="finBonus" inputmode="numeric" value="0"></div></div>
+    </div>
+    <div class="offer">
+      <label for="price">Precio ofrecido</label>
+      <div class="money"><i>$</i><input id="price" inputmode="numeric"></div>
+      <small id="net"></small>
+    </div>
+  </section>
+</div>
+
+<aside class="summary" aria-live="polite">
+  <div class="total">
+    <span>Total a pagar por el cliente</span>
+    <strong id="total"></strong>
+    <div class="split"><span>Vehículo <b id="tCar" style="color:#fff"></b></span><span>Gastos <b id="tExp" style="color:#fff"></b></span></div>
+  </div>
+  <div class="rows">
+    <div class="row"><div><p>Impuesto verde</p><small id="ivWhy"></small></div><div class="val" id="iv"></div></div>
+    <div class="row"><div><p>Permiso de circulación</p><small id="pcWhy"></small></div><div class="val" id="pc"></div></div>
+    <div class="row"><div><p>Inscripción y placas</p><small>Registro Civil, arancel 2026</small></div><div class="money"><i>$</i><input class="exp" id="reg" aria-label="Inscripción" value="89.560"></div></div>
+    <div class="row"><div><p>SOAP</p><small id="soapWhy"></small></div><div class="money"><i>$</i><input class="exp" id="soap" aria-label="SOAP"></div></div>
+    <div class="row"><div><p>TAG</p><small>Contrato</small></div><div class="money"><i>$</i><input class="exp" id="tag" aria-label="TAG" value="15.000"></div></div>
+    <div class="row"><div><p>Gastos administrativos</p><small>Concesionario</small></div><div class="money"><i>$</i><input class="exp" id="adm" aria-label="Gastos administrativos" value="50.000"></div></div>
+  </div>
+  <div class="actions"><button class="primary" onclick="print()">Imprimir o guardar PDF</button><button onclick="location.reload()">Limpiar</button></div>
+</aside>
+</main>
+<p class="note">Mock de diseño: precios de ejemplo, 10 vehículos de muestra y valores de SOAP sin confirmar.</p>
+
+<script>
+// [cit, marca, modelo, tipo ley, carga kg, asientos, NOx, rendimiento]
+const V=[
+['KI10674E60926S00-0','Kia','Stonic 1.0T MHEV 6MT','Automovil',-1,-1,.011,14.1],
+['KI10684E60926S00-6','Kia','Stonic 1.0T MHEV 7DCT','Automovil',-1,-1,.0103,13.6],
+['SZ10649E60826S00-0','Suzuki','Baleno 1.5 ISG 5MT','Automovil',-1,-1,.005,15.2],
+['TY10524E60526S00-1','Toyota','RAV4 2.5 PHEV AWD','Automovil',-1,-1,.00123,17.2],
+['TY10679ID0926M00-K','Toyota','Land Cruiser I-Force Max','Automovil',-1,-1,.00099,7.8],
+['MT9791E60125M00-6','Mitsubishi','L200 2.4 Dakar XR 4x4 AT','Camioneta',860,-1,.0355,9.2],
+['BY10432EL0126S01-0','BYD','Dolphin Mini 5S GL','Electrico',-1,-1,0,0],
+['PG10647E60826M00-1','Peugeot','Expert 2.2D','Furgon cerrado',1219,-1,.02293,11.6],
+['HY10146E60725M00-1','Hyundai','Staria 2.2 CRDI 11 asientos','Transporte de pasajeros',-1,11,.03484,10.1],
+['HY10146E60725M01-6','Hyundai','Staria 2.2 CRDI 9 asientos','Transporte de pasajeros',-1,9,.03484,10.1]];
+const UTM={8:71649,9:71721,10:72151,11:72440,12:72802};
+const NAMES={8:'agosto',9:'septiembre',10:'octubre'};
+const $=id=>document.getElementById(id);
+const num=id=>+$(id).value.replace(/\D/g,'')||0;
+const fmt=n=>Math.round(n).toLocaleString('es-CL');
+const clp=n=>'$'+fmt(n);
+const car=()=>V.find(v=>v[0]===$('model').value);
+
+function fillBrands(){$('brand').innerHTML=[...new Set(V.map(v=>v[1]))].sort().map(b=>`<option>${b}</option>`).join('');$('brand').value='Kia';fillModels()}
+function fillModels(){$('model').innerHTML=V.filter(v=>v[1]===$('brand').value).map(v=>`<option value="${v[0]}">${v[2]}</option>`).join('');pickModel()}
+function pickModel(){
+  const [cit,,name,law,,,nox,rend]=car();
+  $('sLaw').textContent=law;$('sCit').textContent=cit;
+  $('sRend').textContent=rend?rend.toLocaleString('es-CL')+' km/l':'No aplica';
+  $('sNox').textContent=nox?nox.toLocaleString('es-CL',{maximumFractionDigits:5})+' g/km':'No aplica';
+  $('phev').checked=/PHEV/i.test(name);
+  $('fixed').checked=false;$('fixedWrap').style.display=law==='Camioneta'?'flex':'none';
+  $('soap').value=fmt(law==='Camioneta'?13890:law==='Furgon cerrado'?15180:8790);
+  $('soapWhy').textContent='Según tipo: '+law.toLowerCase();
+  calc();
+}
+function offerFromList(){$('price').value=fmt(Math.max(0,num('list')-num('disc')-num('brandBonus')-num('finBonus')));calc()}
+
+function calc(){
+  const [,,,law,load,seats,nox,rend]=car();
+  const month=+$('month').value, price=num('price');
+  const utmPay=UTM[month], utmPc=UTM[month-2];
+  $('utm').textContent='UTM '+clp(utmPay);
+  $('net').textContent=`Sin IVA ${clp(price/1.19)} + IVA ${clp(price-Math.round(price/1.19))}`;
+
+  const why=law==='Electrico'?'Exento: propulsión eléctrica':law==='Furgon cerrado'?'Exento: furgón cerrado':load>=2000?'Exento: carga de 2.000 kg o más':seats>9?'Exento: más de 9 asientos':$('fixed').checked&&law==='Camioneta'?'Exento: activo fijo':'';
+  // El SII redondea el impuesto en UTM a 2 decimales antes de convertir a pesos
+  const ivUtm=why?0:Math.round(((35/rend)+120*nox)*(price*6e-8)*100)/100;
+  const iv=Math.round(ivUtm*utmPay);
+  $('iv').textContent=why?'Exento':clp(iv);$('iv').classList.toggle('free',!!why);
+  $('ivWhy').textContent=why||`${ivUtm.toLocaleString('es-CL',{minimumFractionDigits:2})} UTM, sobre el precio ofrecido`;
+
+  let u=price/utmPc,annual=0,prev=0;
+  for(const [top,rate] of [[60,.01],[120,.02],[250,.03],[400,.04],[Infinity,.045]]){annual+=Math.max(0,Math.min(u,top)-prev)*rate;prev=top}
+  const months=13-month, electric=law==='Electrico'||$('phev').checked;
+  const pc=price?Math.max(annual*months/12,.5)*utmPc*(electric?.25:1):0;
+  $('pc').textContent=clp(pc);
+  $('pcWhy').textContent=`Sobre ${clp(price)}, ${months} ${months===1?'mes':'meses'}, UTM de ${NAMES[month-2]}`+(electric?', paga 25 %':'');
+
+  const exp=Math.round(iv)+Math.round(pc)+num('reg')+num('soap')+num('tag')+num('adm');
+  $('tExp').textContent=clp(exp);$('tCar').textContent=clp(price);$('total').textContent=clp(price+exp);
+}
+
+$('brand').onchange=fillModels;$('model').onchange=pickModel;
+['month','phev','fixed'].forEach(i=>$(i).onchange=calc);
+['list','disc','brandBonus','finBonus'].forEach(i=>$(i).oninput=offerFromList);
+$('price').oninput=calc;
+document.querySelectorAll('.exp').forEach(e=>e.oninput=calc);
+// Formato en pesos mientras se escribe, conservando la posición del cursor
+document.querySelectorAll('.money input').forEach(e=>e.addEventListener('input',()=>{
+  const before=e.value.slice(0,e.selectionStart).replace(/\D/g,'').length;
+  const digits=e.value.replace(/\D/g,'');
+  e.value=digits?fmt(+digits):'';
+  let pos=0;for(let n=0;n<before&&pos<e.value.length;pos++)if(/\d/.test(e.value[pos]))n++;
+  e.setSelectionRange(pos,pos);
+}));
+$('price').value=fmt(num('list')-num('disc')-num('brandBonus')-num('finBonus'));
+fillBrands();
+</script>
+</body>
+</html>

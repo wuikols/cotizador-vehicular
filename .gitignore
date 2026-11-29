@@ -1,0 +1,14 @@
+node_modules
+.next
+.env*
+!.env.example
+.claude
+.remember
+.playwright-mcp
+.superpowers
+mockups/*.png
+test-results
+playwright-report
+next-env.d.ts
+*.tsbuildinfo
+.vercel

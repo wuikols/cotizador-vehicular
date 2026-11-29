@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cotizador 2100 (concepto)</title>
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#05060d;--ink:#eef2ff;--dim:#8b93b8;--a:#7cf5d4;--b:#8f7bff;--c:#ffb86b}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;background:radial-gradient(60vmax 60vmax at 50% 38%,#1a1650 0,#0a0b1e 45%,var(--bg) 75%) fixed;color:var(--ink);font:300 16px/1.5 Outfit,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:7vh 20px 40px;text-align:center;font-variant-numeric:tabular-nums}
+form{width:min(720px,100%)}
+label{display:block;color:var(--dim);margin-bottom:10px}
+#say{width:100%;background:transparent;border:0;border-bottom:1px solid #ffffff30;color:var(--ink);font:200 clamp(20px,4vw,34px) Outfit,sans-serif;text-align:center;padding:10px;outline:0}
+#say:focus{border-color:var(--a)}
+#choices{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
+button{font:300 14px Outfit,sans-serif;color:var(--ink);background:#ffffff0d;border:1px solid #ffffff24;border-radius:999px;padding:8px 16px;cursor:pointer}
+button:hover,button[aria-pressed=true]{border-color:var(--a);background:#7cf5d41a}
+button:focus-visible{outline:2px solid var(--a)}
+#heard{min-height:24px;margin:22px 0 0;color:var(--dim)}
+.orb{position:relative;margin:4vh 0 2vh;width:min(560px,92vw);aspect-ratio:1.7;display:grid;place-items:center}
+.orb::before{content:"";position:absolute;inset:6% 12%;border-radius:50%;background:conic-gradient(from 0deg,var(--b),var(--a),var(--c),var(--b));filter:blur(48px);opacity:.28;animation:turn 18s linear infinite}
+@keyframes turn{to{rotate:360deg}}
+#total{position:relative;font:200 clamp(44px,11vw,104px)/1 Outfit,sans-serif;letter-spacing:-.04em}
+#caption{position:relative;display:block;color:var(--dim);margin-top:8px;font-size:15px}
+.path{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(720px,100%)}
+.path button{border-radius:20px;padding:16px 8px;border-top:2px solid var(--k)}
+.path span{display:block;color:var(--dim);font-size:13px}
+.path b{font:500 clamp(15px,3vw,22px) Outfit,sans-serif}
+#why{width:min(720px,100%);margin-top:14px;text-align:left}
+#why div{display:flex;justify-content:space-between;gap:16px;padding:11px 4px;border-bottom:1px solid #ffffff14}
+#why small{display:block;color:var(--dim)}
+#ahead{margin-top:26px;max-width:640px;color:var(--c)}
+footer{margin-top:auto;padding-top:34px;color:var(--dim);font-size:12px;max-width:640px}
+@media (prefers-reduced-motion:reduce){.orb::before{animation:none}}
+</style>
+</head>
+<body>
+<form id="f" autocomplete="off">
+  <label for="say">Di qué vehículo, a qué precio y en qué mes</label>
+  <input id="say" placeholder="baleno 1.5 5mt 18.990.000 noviembre">
+  <div id="choices"></div>
+</form>
+<p id="heard" role="status"></p>
+<div class="orb" aria-live="polite"><div><div id="total">$ —</div><span id="caption">Esperando la oferta</span></div></div>
+<div class="path" id="path"></div>
+<div id="why"></div>
+<p id="ahead"></p>
+<footer>Concepto de diseño, no es la herramienta final. Sin voz real ni verificación en línea con SII o municipio; usa los mismos datos y reglas del mock, con gastos por defecto.</footer>
+
+<script src="vehiculos.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const UTM={8:71649,9:71721,10:72151,11:72440,12:72802};
+const MONTHS={octubre:10,noviembre:11,diciembre:12};
+const clp=n=>'$'+Math.round(n).toLocaleString('es-CL');
+const norm=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const INDEX=VEHICULOS.map(v=>[norm(`${v[1]} ${v[2]} ${v[0]}`),v]);
+let chosen=null,open=null,data=null;
+
+// Lee la frase: precio (7 cifras o más), mes y el resto son palabras del vehículo
+function read(text){
+  let price=0,month=11;
+  const words=[];
+  for(const w of norm(text).split(/\s+/).filter(Boolean)){
+    const digits=w.replace(/[.$]/g,'');
+    if(/^\d{7,9}$/.test(digits))price=+digits;
+    else if(MONTHS[w])month=MONTHS[w];
+    else words.push(w);
+  }
+  return {price,month,words};
+}
+
+function calc(v,price,month){
+  const [cit,,name,law,load,seats,nox,rend]=v;
+  const why=law==='Electrico'?'Exento: eléctrico':law==='Furgon cerrado'?'Exento: furgón cerrado':load>=2000?'Exento: carga de 2.000 kg o más':seats>9?'Exento: más de 9 asientos':'';
+  if(!why&&!rend&&!nox)return null;
+  const utm=why?0:Math.round(((rend?35/rend:0)+120*nox)*(price*6e-8)*100)/100;
+  const iv=Math.round(utm*UTM[month]);
+  let u=price/UTM[month-2],year=0,prev=0;
+  for(const [top,rate] of [[60,.01],[120,.02],[250,.03],[400,.04],[Infinity,.045]]){year+=Math.max(0,Math.min(u,top)-prev)*rate;prev=top}
+  const months=13-month,reduced=law==='Electrico'||/PHEV/i.test(name);
+  const pc=Math.round(Math.max(year*months/12,.5)*UTM[month-2]*(reduced?.25:1));
+  const soap=law==='Camioneta'?13890:law==='Furgon cerrado'?15180:8790;
+  const taxes=[['Impuesto verde',iv,why||`${utm.toLocaleString('es-CL')} UTM sobre el precio. Ley 20.780, art. 3`],['Permiso de circulación',pc,`${months} meses, UTM de dos meses antes${reduced?', paga 25 %':''}. DL 3.063`]];
+  const costs=[['Inscripción y placas',89560,'Registro Civil 2026'],['SOAP',soap,'Valor sin confirmar'],['TAG',15000,'Contrato'],['Gastos administrativos',50000,'Concesionario']];
+  const sum=l=>l.reduce((a,x)=>a+x[1],0);
+  return {vehicle:[['Precio del vehículo',price,`${v[1]} ${name}, CIT ${cit}`]],taxes,costs,total:price+sum(taxes)+sum(costs),sum,reduced,month,price};
+}
+
+function detail(){
+  $('why').replaceChildren(...(data&&open?data[open]:[]).map(([label,value,note])=>{
+    const row=document.createElement('div'),left=document.createElement('span'),sm=document.createElement('small'),b=document.createElement('b');
+    left.append(label,sm);sm.textContent=note;b.textContent=clp(value);row.append(left,b);return row;
+  }));
+}
+
+function paint(){
+  data=null;$('total').textContent='$ —';$('path').replaceChildren();$('ahead').textContent='';
+  const {price,month}=read($('say').value);
+  if(chosen&&price){
+    data=calc(chosen,price,month);
+    if(!data){$('caption').textContent='Este vehículo no trae datos para calcular. No muestro un total.';detail();return}
+    $('total').textContent=clp(data.total);
+    $('caption').textContent=`El cliente paga en total, facturando en ${Object.keys(MONTHS).find(k=>MONTHS[k]===month)}`;
+    $('path').replaceChildren(...[['vehicle','Vehículo','--b'],['taxes','Impuestos','--c'],['costs','Gastos','--a']].map(([key,label,color])=>{
+      const b=document.createElement('button'),s=document.createElement('span'),v=document.createElement('b');
+      b.type='button';b.style.setProperty('--k',`var(${color})`);b.setAttribute('aria-pressed',open===key);
+      s.textContent=label;v.textContent=clp(data.sum(data[key]));b.append(s,v);
+      b.onclick=()=>{open=open===key?null:key;paint()};return b;
+    }));
+    if(month<12){const next=calc(chosen,price,month+1),d=next.total-data.total;
+      $('ahead').textContent=d?`Si factura el mes siguiente, el total ${d<0?'baja':'sube'} ${clp(Math.abs(d))}.`:''}
+  }else $('caption').textContent=chosen?'Falta el precio':'Esperando la oferta';
+  detail();
+}
+
+// Nunca adivina: si hay varias coincidencias, pregunta cuál es
+function listen(){
+  const {words,price}=read($('say').value);
+  const all=words.length?INDEX.filter(([t])=>words.every(w=>t.includes(w))).map(x=>x[1]):[];
+  if(chosen&&!all.includes(chosen))chosen=null;
+  if(all.length===1)chosen=all[0];
+  $('choices').replaceChildren(...(chosen||!words.length?[]:all.slice(0,6)).map(v=>{
+    const b=document.createElement('button');b.type='button';b.textContent=`${v[1]} ${v[2]}`;b.title=v[0];
+    b.onclick=()=>{chosen=v;$('choices').replaceChildren();heard();paint()};return b;
+  }));
+  const heard=()=>{$('heard').textContent=chosen?`Entendí: ${chosen[1]} ${chosen[2]}${price?', '+clp(price):''}`:!words.length?'':all.length?`${all.length} vehículos coinciden. Elige uno o sigue escribiendo.`:'No encontré ese vehículo.'};
+  heard();paint();
+}
+$('say').oninput=listen;
+$('f').onsubmit=e=>e.preventDefault();
+</script>
+</body>
+</html>
