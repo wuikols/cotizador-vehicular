@@ -1,4 +1,4 @@
-# Cotizador vehicular
+# Cotizauto
 
 Calcula impuesto verde, permiso de circulación y gastos de un vehículo nuevo en Chile.
 Next.js en Vercel y Supabase como base de datos.

@@ -5,7 +5,7 @@ import './globals.css';
 
 const font = Manrope({ subsets: ['latin'], variable: '--font' });
 
-export const metadata: Metadata = { title: 'Cotizador vehicular' };
+export const metadata: Metadata = { title: 'Cotizauto' };
 
 // Se ejecuta antes de pintar para que no parpadee el tema.
 const THEME_SCRIPT = `(function(){var t=null;try{t=localStorage.getItem('tema')}catch(e){}
