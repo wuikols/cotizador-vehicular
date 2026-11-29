@@ -62,3 +62,20 @@ test('salir vuelve a la calculadora con una dirección fija, que resiste nuevas 
   await page.goto('/admin/parametros');
   await expect(page).toHaveURL(/login$/);
 });
+
+test('la sesión se mantiene al ir a la calculadora', async ({ page }) => {
+  await page.goto('/admin/login');
+  await page.getByLabel('Usuario').fill('admin@prueba.test');
+  await page.getByLabel('Clave').fill(TEST_PASSWORD);
+  await page.getByRole('button', { name: 'Ingresar' }).click();
+  await expect(page).toHaveURL(/parametros$/);
+  await page.getByRole('link', { name: 'Calculadora' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole('button', { name: 'Salir' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Acceso administrador' })).toHaveCount(0);
+  await page.reload();
+  await page.getByRole('link', { name: 'Parámetros' }).click();
+  await expect(page).toHaveURL(/parametros$/);
+  await page.goto('/admin/login');
+  await expect(page).toHaveURL(/parametros$/);
+});
