@@ -65,14 +65,19 @@ test('respeta enchufables, exentos e inscripción fija', async ({ page }) => {
   await expect(page.getByTestId('iv')).toHaveText('Exento');
 });
 
-test('no entrega total con datos dañados y sirve en celular', async ({ page }) => {
+test('trata como eléctrico la fila dañada del SII y sirve en celular', async ({ page }) => {
   await pick(page, 'RD9600EL0824S00-5');
   await page.getByLabel('Precio ofrecido').fill('20000000');
-  await expect(page.getByTestId('iv')).toHaveText('Sin datos');
-  await expect(page.getByTestId('total')).toHaveText('Incompleto');
-  await expect(page.getByRole('button', { name: 'Imprimir o guardar PDF' })).toBeDisabled();
+  await expect(page.getByTestId('iv')).toHaveText('Exento');
+  await expect(page.getByRole('button', { name: 'Imprimir o guardar PDF' })).toBeEnabled();
   await page.setViewportSize({ width: 390, height: 840 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+});
+
+test('abre en modo día aunque el equipo use modo oscuro', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
 
 test('cambia entre día y noche y lo recuerda', async ({ page }) => {

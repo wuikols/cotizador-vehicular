@@ -16,9 +16,19 @@ const row = (extra: Partial<Record<string, string>> = {}) => {
 describe('archivo real del SII', () => {
   const result = parseSiiRows(readCsv(readFileSync('VehiculosHomologados.csv', 'latin1')));
 
-  it('lee todas las filas y reporta solo la dañada', () => {
+  it('lee todas las filas y corrige la que viene dañada', () => {
     expect(result.vehicles).toHaveLength(9421);
-    expect(result.errors).toEqual([expect.objectContaining({ fila: 8054, cit: 'RD9600EL0824S00-5' })]);
+    expect(result.errors).toEqual([]);
+    expect(result.corrections).toEqual([expect.objectContaining({ fila: 8054, cit: 'RD9600EL0824S00-5' })]);
+    expect(result.vehicles.find((v) => v.cit === 'RD9600EL0824S00-5')?.tipoLey).toBe('Electrico');
+  });
+
+  it('solo corrige el tipo ley cuando el código CIT y las emisiones indican un eléctrico', () => {
+    const broken = (cit: string, nox: string) =>
+      parseSiiRows([HEADER, row({ Cit: cit, 'Tipo Ley': '3', 'Nox (gr/Km)': nox, 'Rendimiento Urbano (Km/l)': '0.0' })]);
+    expect(broken('RD9600EL0824S00-5', '0.0').corrections).toHaveLength(1);
+    expect(broken('RD9600E60824S00-5', '0.0').errors).toHaveLength(1);
+    expect(broken('RD9600EL0824S00-5', '0.02').errors).toHaveLength(1);
   });
 
   it('lee los decimales sin deformarlos', () => {

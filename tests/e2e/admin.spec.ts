@@ -48,3 +48,17 @@ test('salir cierra la sesión', async ({ page }) => {
   await page.goto('/admin/parametros');
   await expect(page).toHaveURL(/\/admin\/login$/);
 });
+
+test('salir vuelve a la calculadora con una dirección fija, que resiste nuevas publicaciones', async ({ page }) => {
+  await page.goto('/admin/login');
+  await page.getByLabel('Usuario').fill('admin@prueba.test');
+  await page.getByLabel('Clave').fill(TEST_PASSWORD);
+  await page.getByRole('button', { name: 'Ingresar' }).click();
+  await expect(page).toHaveURL(/parametros$/);
+  await expect(page.locator('form[action="/admin/salir"]')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Salir' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole('link', { name: 'Acceso administrador' })).toBeVisible();
+  await page.goto('/admin/parametros');
+  await expect(page).toHaveURL(/login$/);
+});

@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: 'Cotizauto' };
 
 // Se ejecuta antes de pintar para que no parpadee el tema.
 const THEME_SCRIPT = `(function(){var t=null;try{t=localStorage.getItem('tema')}catch(e){}
-document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')})()`;
+document.documentElement.dataset.theme=t==='dark'?'dark':'light'})()`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

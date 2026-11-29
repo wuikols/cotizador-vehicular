@@ -67,7 +67,15 @@ function unifyBrands(vehicles: Vehicle[]): void {
   for (const v of vehicles) v.marca = best.get(v.marca.toLowerCase())!;
 }
 
-export function parseSiiRows(rows: string[][]): { vehicles: Vehicle[]; errors: RowError[] } {
+/**
+ * El SII a veces publica el tipo ley dañado. Si el código CIT es de motor eléctrico (EL)
+ * y el vehículo no declara emisiones ni consumo, se trata como eléctrico y se informa.
+ */
+function isBrokenElectric(v: Vehicle): boolean {
+  return /^[A-Z]+\d+EL\d{4}/.test(v.cit) && !v.nox && !v.rendimiento;
+}
+
+export function parseSiiRows(rows: string[][]): { vehicles: Vehicle[]; errors: RowError[]; corrections: RowError[] } {
   const header = (rows[0] ?? []).map((h) => String(h).trim().toLowerCase());
   const missing = COLUMNS.filter((c) => !header.includes(c.toLowerCase()));
   if (missing.length > 0) throw new Error(`Faltan columnas: ${missing.join(', ')}`);
@@ -101,12 +109,16 @@ export function parseSiiRows(rows: string[][]): { vehicles: Vehicle[]; errors: R
   unifyBrands(vehicles);
 
   const errors: RowError[] = [];
+  const corrections: RowError[] = [];
   for (const { vehicle: v, fila } of entries) {
-    if (!LAW_TYPES.includes(v.tipoLey)) {
+    if (!LAW_TYPES.includes(v.tipoLey) && isBrokenElectric(v)) {
+      corrections.push({ fila, cit: v.cit, motivo: `Tipo Ley "${v.tipoLey}" corregido a Electrico según su código CIT` });
+      v.tipoLey = 'Electrico';
+    } else if (!LAW_TYPES.includes(v.tipoLey)) {
       errors.push({ fila, cit: v.cit, motivo: `Tipo Ley desconocido: "${v.tipoLey}"` });
     } else if (v.tipoLey !== 'Electrico' && !v.rendimiento && !v.nox) {
       errors.push({ fila, cit: v.cit, motivo: 'Sin rendimiento ni NOx' });
     }
   }
-  return { vehicles, errors };
+  return { vehicles, errors, corrections };
 }

@@ -9,7 +9,7 @@ import { getAdmin } from '@/lib/supabase/server';
 
 const EXPIRED = 'Tu sesión terminó. Vuelve a ingresar.';
 
-export type Preview = { total: number; resumen: CatalogDiff; errors: RowError[] } | { error: string };
+export type Preview = { total: number; resumen: CatalogDiff; errors: RowError[]; corrections: RowError[] } | { error: string };
 export type Applied = { total: number } | { error: string };
 
 async function parse(form: FormData) {
@@ -22,9 +22,9 @@ export async function previewImport(form: FormData): Promise<Preview> {
   const admin = await getAdmin();
   if (!admin) return { error: EXPIRED };
   try {
-    const { vehicles, errors } = await parse(form);
+    const { vehicles, errors, corrections } = await parse(form);
     const current = await getCatalog(admin.supabase);
-    return { total: vehicles.length, resumen: diffCatalog(current, vehicles), errors: errors.slice(0, 200) };
+    return { total: vehicles.length, resumen: diffCatalog(current, vehicles), errors: errors.slice(0, 200), corrections: corrections.slice(0, 200) };
   } catch (error) {
     return { error: error instanceof Error ? error.message : 'No se pudo leer el archivo' };
   }

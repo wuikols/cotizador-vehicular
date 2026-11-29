@@ -21,6 +21,8 @@ test('muestra el resumen del archivo real antes de aplicar', async ({ page }) =>
   await upload(page, 'VehiculosHomologados.csv', SOURCE);
   await page.getByRole('button', { name: 'Revisar archivo' }).click();
   await expect(page.getByText('9.421 vehículos en el archivo')).toBeVisible();
+  await expect(page.getByText('VehiculosHomologados.csv').first()).toBeVisible();
+  await expect(page.getByText('Filas corregidas automáticamente')).toBeVisible();
   await expect(page.getByRole('cell', { name: '8054' })).toBeVisible();
   await page.getByRole('button', { name: 'Aplicar cambios' }).click();
   await expect(page.getByRole('status')).toHaveText('Catálogo actualizado: 9.421 vehículos');

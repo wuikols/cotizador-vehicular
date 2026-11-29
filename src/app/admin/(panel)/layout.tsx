@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import Sidebar from '@/components/Sidebar';
 import { requireAdmin } from '@/lib/supabase/server';
-import { logout } from '../actions';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,7 +17,7 @@ export default async function PanelLayout({ children }: { children: ReactNode })
       <Sidebar
         items={ITEMS}
         footer={
-          <form action={logout}>
+          <form action="/admin/salir" method="post">
             <button className="access" style={{ width: '100%' }}>Salir</button>
           </form>
         }

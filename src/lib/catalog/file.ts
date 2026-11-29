@@ -41,7 +41,7 @@ function asText(value: unknown): string {
   return value === null || value === undefined ? '' : String(value);
 }
 
-export async function readSiiFile(file: File): Promise<{ vehicles: Vehicle[]; errors: RowError[] }> {
+export async function readSiiFile(file: File): Promise<{ vehicles: Vehicle[]; errors: RowError[]; corrections: RowError[] }> {
   const name = file.name.toLowerCase();
   if (!name.endsWith('.csv') && !name.endsWith('.xlsx')) throw new Error('Sube un archivo .csv o .xlsx');
   if (file.size > MAX_BYTES) throw new Error('El archivo pesa más de 4 MB');

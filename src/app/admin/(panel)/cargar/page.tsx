@@ -20,11 +20,17 @@ export default async function ImportPage() {
             <span>Última carga</span>
             <b>{last.data ? new Date(last.data.creado_en).toLocaleDateString('es-CL', { timeZone: 'America/Santiago' }) : '—'}</b>
           </div>
-          <div className="card"><span>Filas con error</span><b>{last.data?.rechazadas ?? '—'}</b></div>
+          <div className="card">
+            <span>Filas con error</span>
+            <b className={last.data ? (last.data.rechazadas ? 'warn' : 'ok') : undefined}>
+              {last.data ? number.format(last.data.rechazadas) : '—'}
+            </b>
+          </div>
           <div className="card"><span>Archivo</span><b className="small">{last.data?.archivo ?? '—'}</b></div>
         </div>
         <section className="card">
-          <h2>Subir archivo</h2>
+          <h2>Subir archivo del SII</h2>
+          <p className="hint">Antes de aplicar verás qué cambia. El catálogo actual se mantiene hasta que confirmes.</p>
           <ImportForm />
         </section>
       </main>

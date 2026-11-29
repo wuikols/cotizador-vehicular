@@ -20,9 +20,3 @@ export async function login(_previous: { error?: string }, form: FormData): Prom
   }
   redirect('/admin/parametros');
 }
-
-export async function logout() {
-  const supabase = await serverClient();
-  await supabase.auth.signOut();
-  redirect('/');
-}
