@@ -35,7 +35,7 @@ function TaxRow({ title, line, testId }: { title: string; line: Line; testId: st
 }
 
 export default function Summary({ quote, precio, expenses, soapNote, onExpense, onClear, ready }: Props) {
-  const total = quote.total;
+  const total = quote.total ?? 0;
   const taxes = (quote.iv?.status === 'ok' ? quote.iv.clp : 0) + (quote.permiso?.status === 'ok' ? quote.permiso.clp : 0);
   const share = (n: number) => `${total ? (n / total) * 100 : 0}%`;
   const rows: { key: keyof Expenses; label: string; note: string; locked?: boolean }[] = [
@@ -50,7 +50,7 @@ export default function Summary({ quote, precio, expenses, soapNote, onExpense, 
     <section className="card summary" aria-label="Total de la cotización">
       <div className="total">
         <span>Total a pagar por el cliente</span>
-        <strong data-testid="total">{formatCLP(total)}</strong>
+        <strong data-testid="total">{quote.total === null ? 'Incompleto' : formatCLP(total)}</strong>
         <div className="bar" aria-hidden="true">
           <i style={{ width: share(total ? precio : 0), background: 'var(--bar)' }} />
           <i style={{ width: share(taxes), background: 'var(--accent)' }} />

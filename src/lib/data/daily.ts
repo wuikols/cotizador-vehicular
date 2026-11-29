@@ -25,14 +25,17 @@ async function storeUtm(db: SupabaseClient, utm: { mes: YearMonth; valor: number
 }
 
 /** Tarea diaria: UTM e indicadores, y limpieza de la actividad de días anteriores. */
-export async function runDaily(db: SupabaseClient, now = new Date(), load: () => Promise<Fetched> = () => fetchIndicators()) {
+export async function runDaily(
+  db: SupabaseClient,
+  now = new Date(),
+  load: () => Promise<Fetched> = () => fetchIndicators(fetch, now),
+) {
   const fetched = await load();
   if (fetched.utm) await storeUtm(db, fetched.utm);
-  else {
-    const mes = currentMonth(now);
-    const { data } = await db.from('utm').select('mes').eq('mes', mes).maybeSingle();
-    if (!data) await notify(db, mes, `No se pudo consultar la UTM de ${monthLabel(mes)}. Ingrésala a mano.`);
-  }
+  // Falte porque falló la consulta o porque llegó un mes anterior, el aviso permite corregirla.
+  const mes = currentMonth(now);
+  const { data: current } = await db.from('utm').select('mes').eq('mes', mes).maybeSingle();
+  if (!current) await notify(db, mes, `No se pudo obtener la UTM de ${monthLabel(mes)}. Ingrésala a mano.`);
   for (const codigo of ['uf', 'dolar', 'ipc'] as const) {
     const value = fetched[codigo];
     if (value) await db.from('indicadores').upsert({ codigo, ...value });

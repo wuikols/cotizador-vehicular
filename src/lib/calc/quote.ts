@@ -17,7 +17,8 @@ export interface Quote {
   iv: GreenTax | null;
   permiso: Permit | null;
   gastosTotal: number;
-  total: number;
+  /** null cuando un impuesto no se pudo calcular: un total parcial engañaría al cliente. */
+  total: number | null;
   /** Lo que impide entregar la cotización al cliente. */
   faltan: string[];
 }
@@ -40,5 +41,6 @@ export function buildQuote(i: QuoteInput): Quote {
     (iv.status === 'ok' ? iv.clp : 0) +
     (permiso.status === 'ok' ? permiso.clp : 0) +
     i.gastos.inscripcion + (i.gastos.soap ?? 0) + i.gastos.tag + i.gastos.gastosAdm;
-  return { neto, iv, permiso, gastosTotal, total: i.precio + gastosTotal, faltan };
+  const incompleto = iv.status === 'no-data' || iv.status === 'no-utm' || permiso.status === 'no-utm';
+  return { neto, iv, permiso, gastosTotal, total: incompleto ? null : i.precio + gastosTotal, faltan };
 }

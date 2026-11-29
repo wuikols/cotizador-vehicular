@@ -39,7 +39,8 @@ export function greenTax(
   const utm = o.utm[o.mes];
   if (!utm) return { status: 'no-utm', mes: o.mes };
   const raw = ((rendimiento > 0 ? 35 / rendimiento : 0) + 120 * nox) * (o.precio * 0.00000006);
-  const utmAmount = Math.round(raw * 100) / 100;
+  // toFixed quita el error binario: 1,005 se guarda como 1,00499999… y bajaría en vez de subir.
+  const utmAmount = Math.round(Number((raw * 100).toFixed(6))) / 100;
   return { status: 'ok', utmAmount, clp: Math.round(utmAmount * utm) };
 }
 

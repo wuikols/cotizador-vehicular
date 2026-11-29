@@ -1,3 +1,4 @@
+import { currentMonth } from '@/lib/calc/months';
 import type { YearMonth } from '@/lib/calc/types';
 import type { Indicator } from '@/lib/data/settings';
 
@@ -31,7 +32,7 @@ function utmFrom(item: Indicator | undefined) {
   return item && item.valor > 0 ? { mes: item.fecha.slice(0, 7), valor: Math.round(item.valor) } : undefined;
 }
 
-export async function fetchIndicators(fetchFn: typeof fetch = fetch): Promise<Fetched> {
+export async function fetchIndicators(fetchFn: typeof fetch = fetch, now = new Date()): Promise<Fetched> {
   type Entry = { date?: unknown; value?: unknown };
   const primary = (await getJson(BOOSTR, fetchFn)) as { data?: Record<string, Entry> } | null;
   const data = primary?.data ?? {};
@@ -41,9 +42,10 @@ export async function fetchIndicators(fetchFn: typeof fetch = fetch): Promise<Fe
     if (found) result[code] = found;
   }
   let utm = utmFrom(indicator(data.utm?.value, data.utm?.date));
-  if (!utm) {
+  if (!utm || utm.mes < currentMonth(now)) {
     const backup = (await getJson(MINDICADOR, fetchFn)) as { serie?: { fecha?: unknown; valor?: unknown }[] } | null;
-    utm = utmFrom(indicator(backup?.serie?.[0]?.valor, backup?.serie?.[0]?.fecha));
+    const other = utmFrom(indicator(backup?.serie?.[0]?.valor, backup?.serie?.[0]?.fecha));
+    if (other && (!utm || other.mes > utm.mes)) utm = other;
   }
   if (utm) result.utm = utm;
   return result;

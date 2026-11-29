@@ -15,7 +15,7 @@ interface Props {
 
 /** Documento que recibe el cliente: solo lo que debe ver. */
 export default function PrintDoc({ vehicle, precio, mes, quote, expenses }: Props) {
-  if (!vehicle || quote.faltan.length > 0) {
+  if (!vehicle || quote.total === null || quote.faltan.length > 0) {
     return (
       <div className="print-doc">
         <h1>Cotización incompleta</h1>

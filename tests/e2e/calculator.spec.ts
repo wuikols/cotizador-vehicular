@@ -47,6 +47,7 @@ test('no entrega total con datos dañados y sirve en celular', async ({ page }) 
   await pick(page, 'RD9600EL0824S00-5');
   await page.getByLabel('Precio ofrecido').fill('20000000');
   await expect(page.getByTestId('iv')).toHaveText('Sin datos');
+  await expect(page.getByTestId('total')).toHaveText('Incompleto');
   await expect(page.getByRole('button', { name: 'Imprimir o guardar PDF' })).toBeDisabled();
   await page.setViewportSize({ width: 390, height: 840 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
