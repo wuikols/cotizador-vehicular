@@ -39,7 +39,6 @@ Pruebas: `npm test` (cálculo), `npm run test:db` (permisos y datos), `npm run t
 | Qué | Cuándo | Dónde |
 |---|---|---|
 | Archivo de vehículos del SII | Cuando salga uno nuevo | Cargar vehículos |
-| Marcas de híbridos enchufables | Al aparecer modelos nuevos | Enchufables |
 | Inscripción y placas | Con cada decreto de aranceles | Parámetros |
 | SOAP, TAG, gastos administrativos | Según la aseguradora y la empresa | Parámetros |
 | UTM, UF, dólar, IPC | Automático (tarea diaria, 12:00 UTC) | — |
@@ -52,7 +51,7 @@ para ingresarla a mano.
 - **Impuesto verde** (art. 3, Ley 20.780): sobre el precio con IVA; resultado en UTM
   redondeado a 2 decimales, como el SII. Sin rendimiento pero con NOx, solo cuenta el NOx.
 - **Permiso de circulación** (DL 3.063): sobre el neto (precio / 1,19), UTM de dos meses
-  antes, proporcional y con mínimo de media UTM. Eléctricos y enchufables pagan un
-  porcentaje según la fecha (Ley 21.505).
+  antes, proporcional. Eléctricos y enchufables (los marca el vendedor) pagan un
+  porcentaje según la fecha (Ley 21.505), sin bajar del mínimo de media UTM.
 
 Los montos son estimaciones: el cobro definitivo lo determinan el SII y la municipalidad.

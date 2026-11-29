@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
+import Logo from './Logo';
 import ThemeToggle from './ThemeToggle';
 
 export interface NavItem {
@@ -15,7 +16,7 @@ export default function Sidebar({ items = [], footer }: { items?: NavItem[]; foo
   const path = usePathname();
   return (
     <nav className="nav" aria-label="Principal">
-      <div className="logo"><i>C</i> Cotizador vehicular</div>
+      <div className="logo"><Logo /> Cotizador vehicular</div>
       {[{ href: '/', label: 'Calculadora' }, ...items].map((item) => (
         <Link key={item.href} href={item.href} aria-current={path === item.href ? 'page' : undefined}>
           {item.label}

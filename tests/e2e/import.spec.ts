@@ -45,27 +45,10 @@ test('exige confirmar un archivo incompleto', async ({ page }) => {
   expect(await count()).toBe(9421);
 });
 
-test('la marca de enchufable llega a la calculadora y sobrevive a otra carga', async ({ page }) => {
-  await serviceClient().from('enchufables').delete().eq('cit', 'SZ10649E60826S00-0');
-  await page.goto('/admin/enchufables');
-  await page.getByLabel('Buscar vehículo').fill('suzuki baleno 1.5 isg 5mt');
-  const box = page.getByRole('checkbox', { name: 'Enchufable: Suzuki Baleno 1.5 ISG 5MT' });
-  await box.check();
-  await expect(box).toBeChecked();
-  await expect.poll(async () => (await serviceClient().from('enchufables').select().eq('cit', 'SZ10649E60826S00-0')).data?.length).toBe(1);
-
-  await page.goto('/admin/cargar');
-  await upload(page, 'VehiculosHomologados.csv', SOURCE);
-  await page.getByRole('button', { name: 'Revisar archivo' }).click();
-  await page.getByRole('button', { name: 'Aplicar cambios' }).click();
-  await expect(page.getByRole('status')).toBeVisible();
-
-  await page.goto('/');
-  const search = page.getByRole('combobox', { name: 'Buscar por marca, modelo o CIT' });
-  await expect(search).toBeEnabled();
-  await search.fill('suzuki baleno 1.5 isg 5mt');
-  await search.press('Enter');
-  await page.getByLabel('Precio ofrecido').fill('18990000');
-  await expect(page.getByText('paga 25 %')).toBeVisible();
-  await serviceClient().from('enchufables').delete().eq('cit', 'SZ10649E60826S00-0');
+test('el catálogo solo se guarda en la CDN cuando se pide la versión vigente', async ({ request }) => {
+  const { data } = await serviceClient().from('parametros').select('catalogo_version').eq('id', 1).single();
+  const cache = async (url: string) => (await request.get(url)).headers()['cache-control'];
+  expect(await cache(`/api/catalog?v=${data!.catalogo_version}`)).toContain('s-maxage');
+  expect(await cache(`/api/catalog?v=${data!.catalogo_version + 1}`)).toBe('no-store');
+  expect(await cache('/api/catalog')).toBe('no-store');
 });

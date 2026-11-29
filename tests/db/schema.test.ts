@@ -6,8 +6,8 @@ import { baleno } from '../unit/fixtures';
 import { anonClient, serviceClient, signedIn } from './helpers';
 
 const rows = (n: number) => Array.from({ length: n }, (_, i) => ({ ...baleno, cit: `T${String(i).padStart(5, '0')}` }));
-const load = (client: SupabaseClient, data: unknown[], enchufables: string[] = []) =>
-  client.rpc('replace_catalog', { rows: data, archivo: 'prueba.csv', rechazadas: 0, enchufables_iniciales: enchufables });
+const load = (client: SupabaseClient, data: unknown[]) =>
+  client.rpc('replace_catalog', { rows: data, archivo: 'prueba.csv', rechazadas: 0 });
 
 let admin: SupabaseClient;
 let other: SupabaseClient;
@@ -15,7 +15,6 @@ let other: SupabaseClient;
 beforeAll(async () => {
   admin = await signedIn('admin@prueba.test', true);
   other = await signedIn('otro@prueba.test', false);
-  await serviceClient().from('enchufables').delete().neq('cit', '');
 });
 
 it('un visitante lee pero no escribe', async () => {
@@ -34,7 +33,7 @@ it('solo el administrador carga vehículos', async () => {
 });
 
 it('llegan todas las filas aunque superen el límite de 1.000', async () => {
-  expect((await load(admin, rows(2500), ['T00001'])).error).toBeNull();
+  expect((await load(admin, rows(2500))).error).toBeNull();
   expect(await getCatalog(anonClient())).toHaveLength(2500);
 });
 
@@ -45,10 +44,11 @@ it('una fila inválida aborta toda la carga', async () => {
   expect((await load(admin, [])).error).not.toBeNull();
 });
 
-it('conserva las marcas de enchufables en cargas siguientes', async () => {
-  expect((await load(admin, rows(3), ['T00002'])).error).toBeNull();
+it('cada carga cambia la versión del catálogo y no toca los parámetros', async () => {
+  const before = (await getSettings(anonClient())).catalogVersion;
+  expect((await load(admin, rows(3))).error).toBeNull();
   const settings = await getSettings(anonClient());
-  expect(settings.enchufables).toEqual(['T00001']);
+  expect(settings.catalogVersion).toBe(before + 1);
   expect(settings.params).toMatchObject({ inscripcion: 89560, soapAuto: 8790, tag: 15000, gastosAdm: 50000 });
   expect(settings.utm['2026-11']).toBe(72440);
 });

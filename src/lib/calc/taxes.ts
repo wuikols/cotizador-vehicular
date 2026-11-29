@@ -70,7 +70,8 @@ export function circulationPermit(o: { neto: number; mes: YearMonth; utm: UtmTab
   }
   const meses = 13 - monthNumber(o.mes);
   const factor = o.reducido ? reducedFactor(o.mes) : 1;
-  const clp = Math.round(Math.max((annual * meses) / 12, 0.5) * utm * factor);
+  // El mínimo municipal de media UTM es el piso: la rebaja no baja de ahí.
+  const clp = Math.round(Math.max(((annual * meses) / 12) * factor, 0.5) * utm);
   return { status: 'ok', clp, meses, utmMes, factor };
 }
 

@@ -16,6 +16,12 @@ interface Row {
   vigencia: string | null;
 }
 
+export async function getCatalogVersion(client: SupabaseClient = publicClient()): Promise<number> {
+  const { data, error } = await client.from('parametros').select('catalogo_version').eq('id', 1).single();
+  if (error) throw new Error(error.message);
+  return data.catalogo_version;
+}
+
 export async function getCatalog(client: SupabaseClient = publicClient()): Promise<Vehicle[]> {
   const rows = await paginate<Row>((from, to) =>
     client.from('vehiculos').select('*').order('marca').order('modelo').order('cit').range(from, to),

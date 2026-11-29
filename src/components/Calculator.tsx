@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { formatCLP, formatMoneyInput, parseCLP } from '@/lib/calc/format';
 import { addMonths, currentMonth } from '@/lib/calc/months';
 import { buildQuote } from '@/lib/calc/quote';
 import { netPrice, soapFor } from '@/lib/calc/taxes';
+import { isElectrified, isPluginHybrid } from '@/lib/catalog/plugin';
 import type { Vehicle, YearMonth } from '@/lib/calc/types';
 import type { Settings } from '@/lib/data/settings';
 import ActivityBeacon from './ActivityBeacon';
@@ -35,7 +36,7 @@ export default function Calculator({ settings }: { settings: Settings }) {
   const [activoFijo, setActivoFijo] = useState(false);
   const [exentoEspecial, setExentoEspecial] = useState(false);
   const [expenses, setExpenses] = useState<Expenses>(initialExpenses);
-  const plugins = useMemo(() => new Set(settings.enchufables), [settings.enchufables]);
+  const [enchufable, setEnchufable] = useState(false);
 
   // El mes actual depende del reloj del navegador: se conoce recién en el cliente.
   const today = useSyncExternalStore(noSubscription, () => currentMonth(new Date()), () => '');
@@ -44,7 +45,7 @@ export default function Calculator({ settings }: { settings: Settings }) {
 
   useEffect(() => {
     let active = true;
-    fetch('/api/catalog')
+    fetch(`/api/catalog?v=${settings.catalogVersion}`)
       .then(async (r) => {
         if (!r.ok) throw new Error('catalog');
         const data: Vehicle[] = await r.json();
@@ -57,7 +58,7 @@ export default function Calculator({ settings }: { settings: Settings }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [settings.catalogVersion]);
 
   const precio = parseCLP(price);
   const quote = buildQuote({
@@ -65,7 +66,7 @@ export default function Calculator({ settings }: { settings: Settings }) {
     precio,
     mes: mes || '0000-01',
     utm: settings.utm,
-    enchufable: vehicle ? plugins.has(vehicle.cit) : false,
+    enchufable,
     activoFijo,
     exentoEspecial,
     gastos: {
@@ -80,6 +81,7 @@ export default function Calculator({ settings }: { settings: Settings }) {
     setVehicle(v);
     setActivoFijo(false);
     setExentoEspecial(false);
+    setEnchufable(isPluginHybrid(v));
     setExpenses((e) => ({ ...e, soap: formatMoneyInput(String(soapFor(v.tipoLey, params))) }));
   };
 
@@ -89,6 +91,7 @@ export default function Calculator({ settings }: { settings: Settings }) {
     setChosenMonth(null);
     setActivoFijo(false);
     setExentoEspecial(false);
+    setEnchufable(false);
     setExpenses(initialExpenses());
   };
 
@@ -111,6 +114,19 @@ export default function Calculator({ settings }: { settings: Settings }) {
               </div>
               <p className="net">{precio ? `Sin IVA ${formatCLP(neto)}  |  IVA ${formatCLP(precio - neto)}` : ''}</p>
               <VehicleData vehicle={vehicle} />
+              {vehicle && isElectrified(vehicle) && (
+                <label className="check">
+                  <input
+                    type="checkbox"
+                    checked={vehicle.tipoLey === 'Electrico' || enchufable}
+                    disabled={vehicle.tipoLey === 'Electrico'}
+                    onChange={(e) => setEnchufable(e.target.checked)}
+                  />
+                  {vehicle.tipoLey === 'Electrico'
+                    ? 'Eléctrico: permiso de circulación rebajado'
+                    : 'Se enchufa (híbrido enchufable o REEV): permiso rebajado'}
+                </label>
+              )}
               {vehicle?.tipoLey === 'Camioneta' && (
                 <label className="check">
                   <input type="checkbox" checked={activoFijo} onChange={(e) => setActivoFijo(e.target.checked)} />

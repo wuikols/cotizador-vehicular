@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { parseSiiRows, readCsv } from '@/lib/catalog/parse';
-import { isPluginHybrid, maybePluginHybrid } from '@/lib/catalog/plugin';
+import { isPluginHybrid } from '@/lib/catalog/plugin';
 
 const is = (marca: string, modelo: string) => isPluginHybrid({ marca, modelo });
 
@@ -30,11 +30,6 @@ it('no confunde cajas, códigos ni híbridos comunes', () => {
   expect(is('BMW', 'ActiveHybrid 7 4,4 Lts. DOHC Sedan 4P.')).toBe(false);
   expect(is('Toyota', 'FT86 2,0 Lts. DOHC Coupe')).toBe(false);
   expect(is('Ram', 'RAM 1500 Laramie 3.0 AT8')).toBe(false);
-});
-
-it('propone como dudosos los híbridos no confirmados', () => {
-  expect(maybePluginHybrid({ marca: 'Jaecoo', modelo: 'J7 SHS 1.5' })).toBe(true);
-  expect(maybePluginHybrid({ marca: 'Jac', modelo: 'T8 PRO 2.0' })).toBe(false);
 });
 
 it('genera la lista de siembra desde el archivo real', () => {

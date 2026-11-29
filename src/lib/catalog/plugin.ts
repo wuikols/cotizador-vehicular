@@ -22,7 +22,13 @@ export function isPluginHybrid(v: Named): boolean {
   return ANY_BRAND.test(v.modelo) || (BY_BRAND[v.marca.toLowerCase()]?.test(v.modelo) ?? false);
 }
 
-/** Candidatos que el administrador debe revisar: enchufables y siglas sin confirmar. */
-export function maybePluginHybrid(v: Named): boolean {
-  return isPluginHybrid(v) || /\bSHS\b|E-?Tense|\bHi4\b|\bDMi\b|\bPrime\b/i.test(v.modelo);
+/** Híbridos y siglas que pueden o no enchufarse. */
+const HYBRID = /h[ií]brid|hybrid|\bHEV\b|e:HEV|e-?power|\bSHS\b|E-?Tense|\bHi4\b|\bDMi\b|\bPrime\b/i;
+/** El híbrido suave no se enchufa. */
+const MILD = /MHEV|\bISG\b|48 ?V\b|mild/i;
+
+/** Vehículos en que el vendedor confirma si se enchufa. */
+export function isElectrified(v: Named & { tipoLey: string }): boolean {
+  if (v.tipoLey === 'Electrico' || isPluginHybrid(v)) return true;
+  return HYBRID.test(v.modelo) && !MILD.test(v.modelo);
 }

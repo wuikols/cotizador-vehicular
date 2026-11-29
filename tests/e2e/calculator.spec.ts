@@ -34,6 +34,28 @@ test('calcula como el SII y limpia todo', async ({ page }) => {
   await expect(print).toBeDisabled();
 });
 
+test('el vendedor indica si se enchufa y la casilla solo aparece cuando corresponde', async ({ page }) => {
+  const box = page.getByLabel('Se enchufa (híbrido enchufable o REEV): permiso rebajado');
+  await pick(page, 'suzuki baleno 1.5 isg 5mt');
+  await expect(box).toHaveCount(0);
+  await pick(page, 'toyota rav4 2.5 phev awd');
+  await page.getByLabel('Precio ofrecido').fill('19990000');
+  await expect(box).toBeChecked();
+  await box.uncheck();
+  await expect(page.getByText('paga 25 %')).toHaveCount(0);
+  await box.check();
+  await expect(page.getByText('paga 25 %')).toBeVisible();
+});
+
+test('muestra el logo, el favicon y los indicadores', async ({ page, request }) => {
+  await expect(page.locator('.nav .logo svg.mark')).toBeVisible();
+  const href = await page.locator('link[rel="icon"]').first().getAttribute('href');
+  expect(await (await request.get(href!)).text()).toContain('data-logo="ruta"');
+  for (const label of ['UF', 'UTM', 'Dólar', 'IPC']) {
+    await expect(page.locator('.strip').getByText(label)).toBeVisible({ timeout: 15000 });
+  }
+});
+
 test('respeta enchufables, exentos e inscripción fija', async ({ page }) => {
   await pick(page, 'toyota rav4 2.5 phev awd');
   await page.getByLabel('Precio ofrecido').fill('19990000');

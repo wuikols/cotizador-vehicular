@@ -4,7 +4,6 @@ import { revalidatePath } from 'next/cache';
 import { diffCatalog, type CatalogDiff } from '@/lib/catalog/diff';
 import { readSiiFile } from '@/lib/catalog/file';
 import type { RowError } from '@/lib/catalog/parse';
-import { isPluginHybrid } from '@/lib/catalog/plugin';
 import { getCatalog } from '@/lib/data/catalog';
 import { getAdmin } from '@/lib/supabase/server';
 
@@ -45,7 +44,6 @@ export async function applyImport(form: FormData, confirmed: boolean): Promise<A
       rows: vehicles,
       archivo: file.name.slice(0, 200),
       rechazadas: errors.length,
-      enchufables_iniciales: vehicles.filter(isPluginHybrid).map((v) => v.cit),
     });
     if (error) return { error: 'No se pudo guardar. El catálogo anterior sigue igual.' };
     revalidatePath('/admin/cargar');

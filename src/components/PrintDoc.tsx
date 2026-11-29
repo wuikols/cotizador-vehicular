@@ -3,6 +3,7 @@ import { monthLabel } from '@/lib/calc/months';
 import type { Quote } from '@/lib/calc/quote';
 import type { Vehicle, YearMonth } from '@/lib/calc/types';
 import type { Expenses } from './Summary';
+import Logo from './Logo';
 import { greenTaxLine, permitLine } from './lines';
 
 interface Props {
@@ -37,7 +38,7 @@ export default function PrintDoc({ vehicle, precio, mes, quote, expenses }: Prop
   return (
     <div className="print-doc">
       <header>
-        <h1>Cotización de vehículo nuevo</h1>
+        <h1><Logo size={28} /> Cotización de vehículo nuevo</h1>
         <p suppressHydrationWarning>Fecha: {new Date().toLocaleDateString('es-CL', { timeZone: 'America/Santiago' })}</p>
       </header>
       <dl>
