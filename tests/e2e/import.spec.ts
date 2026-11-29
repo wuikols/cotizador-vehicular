@@ -10,7 +10,7 @@ const upload = (page: Page, name: string, content: string) =>
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/admin/login');
-  await page.getByLabel('Correo').fill('admin@prueba.test');
+  await page.getByLabel('Usuario').fill('admin@prueba.test');
   await page.getByLabel('Clave').fill(TEST_PASSWORD);
   await page.getByRole('button', { name: 'Ingresar' }).click();
   await expect(page).toHaveURL(/parametros$/);

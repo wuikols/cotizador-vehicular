@@ -10,8 +10,8 @@ export default function LoginPage() {
     <main className="login">
       <form action={action} className="card">
         <h2>Acceso administrador</h2>
-        <label className="label" htmlFor="email">Correo</label>
-        <input className="search" id="email" name="email" type="email" autoComplete="username" required />
+        <label className="label" htmlFor="email">Usuario</label>
+        <input className="search" id="email" name="email" autoComplete="username" autoCapitalize="none" required />
         <label className="label" htmlFor="password">Clave</label>
         <input className="search" id="password" name="password" type="password" autoComplete="current-password" required />
         {state.error && <p className="missing" role="alert">{state.error}</p>}

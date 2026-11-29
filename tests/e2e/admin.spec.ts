@@ -3,7 +3,7 @@ import { serviceClient, TEST_PASSWORD } from '../db/helpers';
 
 async function login(page: Page, email: string) {
   await page.goto('/admin/login');
-  await page.getByLabel('Correo').fill(email);
+  await page.getByLabel('Usuario').fill(email);
   await page.getByLabel('Clave').fill(TEST_PASSWORD);
   await page.getByRole('button', { name: 'Ingresar' }).click();
 }
@@ -18,7 +18,7 @@ test('el portal exige sesión de administrador', async ({ page }) => {
   await page.goto('/admin/parametros');
   await expect(page).toHaveURL(/\/admin\/login$/);
   await login(page, 'otro@prueba.test');
-  await expect(page.getByRole('alert').filter({ hasText: 'Correo o clave incorrectos' })).toBeVisible();
+  await expect(page.getByRole('alert').filter({ hasText: 'Usuario o clave incorrectos' })).toBeVisible();
   await expect(page).toHaveURL(/\/admin\/login$/);
 });
 
