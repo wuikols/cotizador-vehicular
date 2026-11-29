@@ -7,6 +7,7 @@ import { buildQuote } from '@/lib/calc/quote';
 import { netPrice, soapFor } from '@/lib/calc/taxes';
 import type { Vehicle, YearMonth } from '@/lib/calc/types';
 import type { Settings } from '@/lib/data/settings';
+import ActivityBeacon from './ActivityBeacon';
 import Header from './Header';
 import MoneyInput from './MoneyInput';
 import MonthSelect from './MonthSelect';
@@ -131,8 +132,13 @@ export default function Calculator({ settings }: { settings: Settings }) {
               ready={Boolean(mes)}
             />
           </div>
+          <p className="notice">
+            Registramos la actividad de esta calculadora (vehículo, precio y ciudad aproximada) durante el día. Para ubicarte,
+            tu dirección IP se consulta en un servicio externo y no se guarda.
+          </p>
         </main>
       </div>
+      <ActivityBeacon cit={vehicle?.cit ?? ''} precio={precio} />
       {mes && <PrintDoc vehicle={vehicle} precio={precio} mes={mes} quote={quote} expenses={expenses} />}
     </>
   );

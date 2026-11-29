@@ -6,6 +6,7 @@ import { logout } from '../actions';
 export const dynamic = 'force-dynamic';
 
 const ITEMS = [
+  { href: '/admin/en-vivo', label: 'En vivo' },
   { href: '/admin/cargar', label: 'Cargar vehículos' },
   { href: '/admin/enchufables', label: 'Enchufables' },
   { href: '/admin/parametros', label: 'Parámetros' },
