@@ -1,0 +1,50 @@
+import { expect, test, type Page } from '@playwright/test';
+import { serviceClient, TEST_PASSWORD } from '../db/helpers';
+
+async function login(page: Page, email: string) {
+  await page.goto('/admin/login');
+  await page.getByLabel('Correo').fill(email);
+  await page.getByLabel('Clave').fill(TEST_PASSWORD);
+  await page.getByRole('button', { name: 'Ingresar' }).click();
+}
+
+const tagInDb = async () => (await serviceClient().from('parametros').select('tag').eq('id', 1).single()).data!.tag;
+
+test.afterEach(async () => {
+  await serviceClient().from('parametros').update({ tag: 15000 }).eq('id', 1);
+});
+
+test('el portal exige sesión de administrador', async ({ page }) => {
+  await page.goto('/admin/parametros');
+  await expect(page).toHaveURL(/\/admin\/login$/);
+  await login(page, 'otro@prueba.test');
+  await expect(page.getByRole('alert').filter({ hasText: 'Correo o clave incorrectos' })).toBeVisible();
+  await expect(page).toHaveURL(/\/admin\/login$/);
+});
+
+test('el administrador cambia un gasto y la calculadora lo toma', async ({ page }) => {
+  await login(page, 'admin@prueba.test');
+  await expect(page).toHaveURL(/\/admin\/parametros$/);
+  await page.getByLabel('TAG').fill('20000');
+  await page.getByRole('button', { name: 'Guardar cambios' }).click();
+  await expect(page.getByRole('status')).toHaveText('Cambios guardados');
+  await page.goto('/');
+  await expect(page.getByLabel('TAG')).toHaveValue('20.000');
+});
+
+test('sin sesión no se guarda nada', async ({ page, context }) => {
+  await login(page, 'admin@prueba.test');
+  await page.getByLabel('TAG').fill('30000');
+  await context.clearCookies();
+  await page.getByRole('button', { name: 'Guardar cambios' }).click();
+  await expect(page.getByRole('alert').filter({ hasText: 'Tu sesión terminó. Vuelve a ingresar.' })).toBeVisible();
+  expect(await tagInDb()).toBe(15000);
+});
+
+test('salir cierra la sesión', async ({ page }) => {
+  await login(page, 'admin@prueba.test');
+  await page.getByRole('button', { name: 'Salir' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await page.goto('/admin/parametros');
+  await expect(page).toHaveURL(/\/admin\/login$/);
+});
