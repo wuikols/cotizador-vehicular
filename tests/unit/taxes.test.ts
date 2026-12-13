@@ -43,6 +43,10 @@ describe('permiso de circulación', () => {
     expect(circulationPermit({ ...base, neto: 16798319 })).toMatchObject({ clp: 62475 });
   });
 
+  it('prorratea bajo media UTM en diciembre, como Las Condes', () => {
+    expect(circulationPermit({ ...base, mes: '2026-12', neto: 13016807 })).toMatchObject({ clp: 21719, meses: 1 });
+  });
+
   it('en enero usa la UTM de noviembre del año anterior', () => {
     expect(circulationPermit({ neto: 20000000, mes: '2027-01', utm: { '2026-11': 72440 }, reducido: true }))
       .toMatchObject({ factor: 0.25, meses: 12 });
@@ -56,7 +60,7 @@ describe('permiso de circulación', () => {
   });
 
   it('respeta el mínimo de media UTM y avisa si falta la UTM', () => {
-    expect(circulationPermit({ ...base, mes: '2026-12', neto: 100000 })).toMatchObject({ clp: Math.round(0.5 * U['2026-10']) });
+    expect(circulationPermit({ ...base, mes: '2026-12', neto: 100000 })).toMatchObject({ clp: Math.round((0.5 / 12) * U['2026-10']) });
     expect(circulationPermit({ ...base, neto: 1, mes: '2027-05' })).toEqual({ status: 'no-utm', mes: '2027-03' });
   });
 });

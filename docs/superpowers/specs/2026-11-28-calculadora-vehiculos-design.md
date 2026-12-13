@@ -82,8 +82,10 @@ gastos administrativos, inscripción.
 *Primera inscripción* (Decreto exento 690, D.O. 25-03-2026, rige desde 01-04-2026):
 inscripción 56.090 + par de placas patente 33.470 = **89.560**. Editable en `Parametros`.
 
-**Sin confirmar**: orden entre mínimo y proporcionalidad (se aplica el mínimo al final,
-como la muestra); valores SOAP.
+**Confirmado (13-12-2026, Las Condes)**: el mínimo es anual y se aplica antes de prorratear
+(neto 13.016.807 en diciembre = 21.719).
+
+**Sin confirmar**: valores SOAP.
 
 ## Decisiones propuestas (corregibles)
 - La app se ejecuta como el propietario; entra quien tenga el link y cuenta Google.

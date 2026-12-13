@@ -138,7 +138,7 @@ vehículos y valores. Solo el administrador puede hacer ajustes.
 **Permiso de circulación**
 - Escala 1 / 2 / 3 / 4 / 4,5 % en tramos 60 / 120 / 250 / 400 UTM.
 - UTM del mes anteprecedente; proporcional por meses restantes incluido el de factura;
-  mínimo 0,5 UTM.
+  mínimo anual 0,5 UTM (antes de prorratear).
 - Eléctricos e híbridos enchufables: 25 % hasta 31-01-2027, 50 % desde 01-02-2027,
   75 % desde 01-02-2029, 100 % desde 01-02-2031.
 

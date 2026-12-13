@@ -51,7 +51,7 @@ para ingresarla a mano.
 - **Impuesto verde** (art. 3, Ley 20.780): sobre el precio con IVA; resultado en UTM
   redondeado a 2 decimales, como el SII. Sin rendimiento pero con NOx, solo cuenta el NOx.
 - **Permiso de circulación** (DL 3.063): sobre el neto (precio / 1,19), UTM de dos meses
-  antes, proporcional. Eléctricos y enchufables (los marca el vendedor) pagan un
-  porcentaje según la fecha (Ley 21.505), sin bajar del mínimo de media UTM.
+  antes, proporcional a los meses que quedan. Eléctricos y enchufables (los marca el vendedor) pagan un
+  porcentaje según la fecha (Ley 21.505), sin que el valor anual baje de media UTM.
 
 Los montos son estimaciones: el cobro definitivo lo determinan el SII y la municipalidad.

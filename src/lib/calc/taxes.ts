@@ -56,7 +56,7 @@ function reducedFactor(mes: YearMonth): number {
   return 1;
 }
 
-/** Permiso de un vehículo nuevo: UTM de dos meses antes, proporcional y con mínimo de media UTM. */
+/** Permiso de un vehículo nuevo: UTM de dos meses antes, proporcional a los meses; el mínimo de media UTM es anual. */
 export function circulationPermit(o: { neto: number; mes: YearMonth; utm: UtmTable; reducido: boolean }): Permit {
   const utmMes = addMonths(o.mes, -2);
   const utm = o.utm[utmMes];
@@ -70,8 +70,8 @@ export function circulationPermit(o: { neto: number; mes: YearMonth; utm: UtmTab
   }
   const meses = 13 - monthNumber(o.mes);
   const factor = o.reducido ? reducedFactor(o.mes) : 1;
-  // El mínimo municipal de media UTM es el piso: la rebaja no baja de ahí.
-  const clp = Math.round(Math.max(((annual * meses) / 12) * factor, 0.5) * utm);
+  // El mínimo de media UTM es del valor anual y se aplica antes de prorratear (así calcula Las Condes).
+  const clp = Math.round(((Math.max(annual * factor, 0.5) * meses) / 12) * utm);
   return { status: 'ok', clp, meses, utmMes, factor };
 }
 

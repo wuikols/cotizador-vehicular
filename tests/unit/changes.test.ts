@@ -6,7 +6,7 @@ import { createLimiter } from '@/lib/limiter';
 
 it('el mínimo de media UTM no se rebaja con el porcentaje de eléctricos y enchufables', () => {
   const permit = circulationPermit({ neto: 1_000_000, mes: '2026-11', utm: { '2026-09': 70000 }, reducido: true });
-  expect(permit).toMatchObject({ clp: 35000, factor: 0.25 });
+  expect(permit).toMatchObject({ clp: 5833, factor: 0.25 });
 });
 
 it('muestra la casilla solo en eléctricos, híbridos, REEV y enchufables', () => {
