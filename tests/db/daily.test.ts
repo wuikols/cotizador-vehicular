@@ -43,3 +43,14 @@ it('si la consulta falla avisa y conserva lo anterior; no pisa una corrección m
   expect(await month('2027-01')).toEqual({ valor: 73100, fuente: 'administrador' });
   await db.from('indicadores').delete().eq('codigo', 'uf');
 });
+
+it('guarda también la UTM del mes siguiente cuando ya está publicada, y no avisa si aún no lo está', async () => {
+  await db.from('utm').delete().eq('mes', '2027-02');
+  await runDaily(db, now, withUtm(73000));
+  expect(await month('2027-02')).toBeNull();
+  expect(await openNotices()).toHaveLength(0);
+  await runDaily(db, now, async () => ({ utm: { mes: '2027-01', valor: 73000 }, utmSiguiente: { mes: '2027-02', valor: 73400 } }));
+  expect(await month('2027-02')).toEqual({ valor: 73400, fuente: 'automática' });
+  await db.from('utm').delete().eq('mes', '2027-02');
+  await db.from('indicadores').delete().eq('codigo', 'uf');
+});

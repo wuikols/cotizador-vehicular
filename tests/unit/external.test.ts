@@ -50,3 +50,32 @@ it('ubica una IP pública y calla ante cualquier problema', async () => {
   }
   expect(calls).toBe(0);
 });
+
+const sii = `<table id='table_export'><tbody>
+  <tr><th>Enero</th>
+    <td>73.239</td><td>878.868</td></tr>
+  <tr><th>Febrero</th>
+    <td>&nbsp;</td><td>&nbsp;</td></tr>
+</tbody></table>`;
+
+it('en diciembre lee la UTM de enero desde la tabla del SII del año siguiente', async () => {
+  const urls: string[] = [];
+  const r = await fetchIndicators(
+    fake((url) => {
+      urls.push(url);
+      return url.includes('sii.cl') ? new Response(sii) : boostr();
+    }),
+    new Date('2026-12-17T12:00:00-03:00'),
+  );
+  expect(urls).toContain('https://www.sii.cl/valores_y_fechas/utm/utm2027.htm');
+  expect(r.utmSiguiente).toEqual({ mes: '2027-01', valor: 73239 });
+});
+
+it('no hay UTM siguiente si el SII aún no la publica, falla o responde otra cosa', async () => {
+  const load = (response: () => Response, now: string) =>
+    fetchIndicators(fake((url) => (url.includes('sii.cl') ? response() : boostr())), new Date(now));
+  expect((await load(() => new Response(sii), '2027-01-15T12:00:00-03:00')).utmSiguiente).toBeUndefined();
+  expect((await load(() => json({}, 429), '2026-12-17T12:00:00-03:00')).utmSiguiente).toBeUndefined();
+  expect((await load(() => new Response('<html>mantención</html>'), '2026-12-17T12:00:00-03:00')).utmSiguiente).toBeUndefined();
+  expect((await load(() => { throw new Error('sin red'); }, '2026-12-17T12:00:00-03:00')).utmSiguiente).toBeUndefined();
+});

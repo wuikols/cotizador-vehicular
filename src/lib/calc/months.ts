@@ -1,6 +1,6 @@
 import type { YearMonth } from './types';
 
-const NAMES = [
+export const NAMES = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
   'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
 ];

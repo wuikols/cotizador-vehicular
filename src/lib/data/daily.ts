@@ -32,6 +32,8 @@ export async function runDaily(
 ) {
   const fetched = await load();
   if (fetched.utm) await storeUtm(db, fetched.utm);
+  // Que aún no exista es normal (el SII la publica cerca del día 10): no genera aviso.
+  if (fetched.utmSiguiente) await storeUtm(db, fetched.utmSiguiente);
   // Falte porque falló la consulta o porque llegó un mes anterior, el aviso permite corregirla.
   const mes = currentMonth(now);
   const { data: current } = await db.from('utm').select('mes').eq('mes', mes).maybeSingle();
