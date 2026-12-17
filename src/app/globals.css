@@ -162,38 +162,38 @@ h2 { margin: 0 0 16px; font-size: 18px; font-weight: 800; letter-spacing: -0.02e
 
 @media print {
   @page { size: A4; margin: 14mm; }
-  html, body { background: #fff !important; color: #171a2e; }
+  html, body { background: #fff !important; color: #14171c; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   /* El documento vive dentro de .app: se oculta todo menos él. */
   .app { display: block !important; min-height: 0 !important; }
   .app > :not(.print-doc) { display: none !important; }
-  .print-doc { display: block; font-size: 10.5pt; line-height: 1.4; color: #171a2e; }
+  .print-doc { display: block; font-size: 10.5pt; line-height: 1.4; color: #14171c; }
   .print-doc header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14pt; }
   .print-doc .pd-brand { display: flex; align-items: center; font-size: 17pt; font-weight: 800; }
   .print-doc .pd-brand .mark { margin-right: 8pt; vertical-align: 0; }
-  .print-doc .pd-date { text-align: right; color: #666b85; font-size: 9pt; }
-  .print-doc .pd-date b { display: block; color: #171a2e; font-size: 11pt; }
-  .print-doc .pd-hero { display: grid; grid-template-columns: 1fr auto; gap: 14pt; align-items: end; padding: 18pt 20pt; border-radius: 16pt; background: #1b1f4a; color: #fff; break-inside: avoid; }
-  .print-doc .pd-hero span { color: #c5c9e6; font-size: 9pt; }
+  .print-doc .pd-date { text-align: right; color: #6a717d; font-size: 9pt; }
+  .print-doc .pd-date b { display: block; color: #14171c; font-size: 11pt; }
+  .print-doc .pd-hero { display: grid; grid-template-columns: 1fr auto; gap: 14pt; align-items: end; padding: 18pt 20pt; border-radius: 16pt; background: #2b323d; color: #fff; break-inside: avoid; }
+  .print-doc .pd-hero span { color: #c3c8d0; font-size: 9pt; }
   .print-doc .pd-hero h1 { margin: 2pt 0 4pt; font-size: 16pt; line-height: 1.2; }
-  .print-doc .pd-hero small { color: #c5c9e6; font-size: 8.5pt; }
+  .print-doc .pd-hero small { color: #c3c8d0; font-size: 8.5pt; }
   .print-doc .pd-total { text-align: right; }
   .print-doc .pd-total strong { display: block; font-size: 25pt; line-height: 1.1; white-space: nowrap; }
   .print-doc .pd-bar { grid-column: 1 / -1; display: flex; gap: 2pt; height: 7pt; overflow: hidden; border-radius: 99pt; }
   .print-doc .pd-bar i:nth-child(1) { background: #fff; }
-  .print-doc .pd-bar i:nth-child(2) { background: #f5a623; }
-  .print-doc .pd-bar i:nth-child(3) { background: #7c86d9; }
+  .print-doc .pd-bar i:nth-child(2) { background: #d9a05b; }
+  .print-doc .pd-bar i:nth-child(3) { background: #8b929e; }
   .print-doc .pd-legend { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 8pt; margin-top: -6pt; }
   .print-doc .pd-legend b { color: #fff; margin-left: 3pt; }
-  .print-doc .pd-group { margin-top: 12pt; padding: 4pt 16pt; border: 1px solid #e4e6f0; border-radius: 14pt; break-inside: avoid; }
+  .print-doc .pd-group { margin-top: 12pt; padding: 4pt 16pt; border: 1px solid #e3e5e9; border-radius: 14pt; break-inside: avoid; }
   .print-doc .pd-group h2 { display: flex; align-items: center; gap: 8pt; margin: 0; padding: 8pt 0; font-size: 11.5pt; }
-  .print-doc .pd-group h2 i { display: grid; place-items: center; width: 19pt; height: 19pt; border-radius: 99pt; background: #eef0fb; color: #1b1f4a; font-size: 9.5pt; font-style: normal; }
+  .print-doc .pd-group h2 i { display: grid; place-items: center; width: 19pt; height: 19pt; border-radius: 99pt; background: #eef0f2; color: #2b323d; font-size: 9.5pt; font-style: normal; }
   .print-doc .pd-group h2 b { margin-left: auto; }
-  .print-doc .pd-row { display: flex; justify-content: space-between; align-items: center; gap: 14pt; padding: 7pt 0 7pt 27pt; border-top: 1px solid #eef0f5; }
+  .print-doc .pd-row { display: flex; justify-content: space-between; align-items: center; gap: 14pt; padding: 7pt 0 7pt 27pt; border-top: 1px solid #eef0f2; }
   .print-doc .pd-row p { margin: 0; font-weight: 600; }
-  .print-doc .pd-row small { display: block; color: #666b85; font-size: 8.5pt; }
+  .print-doc .pd-row small { display: block; color: #6a717d; font-size: 8.5pt; }
   .print-doc .pd-row span { font-weight: 600; white-space: nowrap; }
-  .print-doc .pd-legal { margin: 14pt 4pt 0; color: #666b85; font-size: 8pt; }
+  .print-doc .pd-legal { margin: 14pt 4pt 0; color: #6a717d; font-size: 8pt; }
 }
 
 /* Administración */
