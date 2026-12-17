@@ -71,3 +71,22 @@ test('un vendedor adjunta una imagen y el administrador la ve', async ({ page })
   const bucket = serviceClient().storage.from('ayuda');
   await bucket.remove(((await bucket.list()).data ?? []).map((f) => f.name));
 });
+
+test('las imágenes simultáneas no sobrepasan el cupo diario', async ({ request }) => {
+  const db = serviceClient();
+  const filler = Array.from({ length: 29 }, () => ({ nombre: 'x', contacto: 'x', mensaje: 'x', imagen: 'cupo' }));
+  expect((await db.from('mensajes').insert(filler)).error).toBeNull();
+  const responses = await Promise.all(
+    Array.from({ length: 4 }, (_, i) =>
+      request.post('/api/ayuda', {
+        headers: { 'x-forwarded-for': `203.0.113.${i + 1}` },
+        multipart: { nombre: 'Ana', contacto: 'x', mensaje: 'x', imagen: { name: 'a.png', mimeType: 'image/png', buffer: PNG } },
+      }),
+    ),
+  );
+  expect(responses.filter((r) => r.status() === 204).length).toBeLessThanOrEqual(1);
+  const { count } = await db.from('mensajes').select('*', { count: 'exact', head: true }).not('imagen', 'is', null);
+  expect(count).toBeLessThanOrEqual(30);
+  const bucket = db.storage.from('ayuda');
+  await bucket.remove(((await bucket.list()).data ?? []).map((f) => f.name));
+});

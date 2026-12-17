@@ -56,20 +56,22 @@ export async function POST(request: NextRequest) {
     const { count, error: countError } = await db.from('mensajes').select('*', { count: 'exact', head: true }).gte('creado_en', since);
     if (countError) return empty(503);
     if ((count ?? 0) >= MAX_PER_DAY) return empty(429);
-    let imagen: string | null = null;
-    const bucket = db.storage.from('ayuda');
-    if (image) {
+    const imagen = image ? `${crypto.randomUUID()}.${image.ext}` : null;
+    const { data: row, error } = await db.from('mensajes').insert({ ...message, imagen }).select('id').single();
+    if (error) return empty(503);
+    if (image && imagen) {
+      const discard = () => db.from('mensajes').delete().eq('id', row.id);
+      // El cupo se cuenta con la fila ya reservada: así las solicitudes simultáneas no lo sobrepasan.
       const { count: images, error: imagesError } = await db.from('mensajes').select('*', { count: 'exact', head: true }).gte('creado_en', since).not('imagen', 'is', null);
-      if (imagesError) return empty(503);
-      if ((images ?? 0) >= MAX_IMAGES_PER_DAY) return empty(429);
-      imagen = `${crypto.randomUUID()}.${image.ext}`;
-      const { error: uploadError } = await bucket.upload(imagen, image.bytes, { contentType: image.type });
-      if (uploadError) return empty(503);
-    }
-    const { error } = await db.from('mensajes').insert({ ...message, imagen });
-    if (error) {
-      if (imagen) await bucket.remove([imagen]);
-      return empty(503);
+      if (imagesError || (images ?? 0) > MAX_IMAGES_PER_DAY) {
+        await discard();
+        return empty(imagesError ? 503 : 429);
+      }
+      const { error: uploadError } = await db.storage.from('ayuda').upload(imagen, image.bytes, { contentType: image.type });
+      if (uploadError) {
+        await discard();
+        return empty(503);
+      }
     }
   } catch {
     return empty(503);
