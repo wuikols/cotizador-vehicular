@@ -86,3 +86,15 @@ test('cambia entre día y noche y lo recuerda', async ({ page }) => {
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
+
+test('el documento para el cliente se ve al imprimir', async ({ page }) => {
+  await pick(page, 'suzuki baleno 1.5 isg 5mt');
+  await page.getByLabel('Precio ofrecido').fill('18990000');
+  await page.emulateMedia({ media: 'print' });
+  const doc = page.locator('.print-doc');
+  await expect(doc).toBeVisible();
+  await expect(doc.getByText('Total a pagar')).toBeVisible();
+  await expect(doc.getByText('$239.776')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Limpiar' })).toBeHidden();
+  await expect(page.locator('.nav')).toBeHidden();
+});
