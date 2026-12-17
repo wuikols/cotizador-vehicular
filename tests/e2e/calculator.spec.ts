@@ -97,4 +97,5 @@ test('el documento para el cliente se ve al imprimir', async ({ page }) => {
   await expect(doc.getByText('$239.776')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Limpiar' })).toBeHidden();
   await expect(page.locator('.nav')).toBeHidden();
+  await expect(page.locator('.help-fab')).toBeHidden();
 });

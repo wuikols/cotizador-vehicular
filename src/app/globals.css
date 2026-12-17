@@ -196,6 +196,31 @@ h2 { margin: 0 0 16px; font-size: 18px; font-weight: 800; letter-spacing: -0.02e
   .print-doc .pd-legal { margin: 14pt 4pt 0; color: #6a717d; font-size: 8pt; }
 }
 
+/* Botón de ayuda */
+.app:has(.help-fab) .view { padding-bottom: 84px; }
+.help-fab { position: fixed; z-index: 5; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 8px; padding: 10px 18px 10px 10px; border: 0; border-radius: 999px; background: var(--strong); color: var(--on-strong); font-weight: 700; box-shadow: 0 10px 24px -8px #14171c66; cursor: pointer; }
+.help-fab span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 999px; background: var(--accent); color: #14171c; font-weight: 800; }
+.help-dialog { width: min(380px, calc(100% - 32px)); margin: auto 20px 20px auto; padding: 22px; border: 1px solid var(--line); border-radius: 24px; background: var(--card); color: var(--ink); box-shadow: 0 24px 48px -12px #14171c4d; }
+.help-dialog::backdrop { background: #14171c59; }
+.help-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+.help-head h2 { margin: 0; }
+.help-close { width: 34px; height: 34px; border: 0; border-radius: 999px; background: var(--soft); cursor: pointer; }
+.help-dialog form, .help-done { display: grid; gap: 14px; }
+.help-dialog textarea { resize: vertical; font: inherit; }
+.help-dialog small { color: var(--muted); }
+.help-dialog .help-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.help-error { margin: 0; color: var(--warn); font-size: 13px; }
+.help-done p { margin: 0; }
+@media (max-width: 500px) { .help-dialog { margin: auto auto 16px; } }
+.badge { min-width: 22px; margin-left: auto; padding: 1px 6px; border-radius: 999px; background: #c2362b; color: #fff; font-size: 12px; font-weight: 700; text-align: center; }
+.message header { display: flex; justify-content: space-between; gap: 12px; }
+.message time { color: var(--muted); font-size: 13px; }
+.message p { margin: 10px 0 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.message footer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.message footer span { margin-right: auto; color: var(--sub); overflow-wrap: anywhere; }
+.message footer .btn { padding: 9px 14px; text-decoration: none; }
+.message.done { opacity: 0.6; }
+
 /* Administración */
 .login { display: grid; place-items: center; min-height: 100vh; padding: 20px; }
 .login form { display: grid; gap: 10px; width: min(380px, 100%); }

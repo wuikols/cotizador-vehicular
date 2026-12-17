@@ -10,6 +10,7 @@ import type { Vehicle, YearMonth } from '@/lib/calc/types';
 import type { Settings } from '@/lib/data/settings';
 import ActivityBeacon from './ActivityBeacon';
 import Header from './Header';
+import HelpButton from './HelpButton';
 import MoneyInput from './MoneyInput';
 import MonthSelect from './MonthSelect';
 import PrintDoc from './PrintDoc';
@@ -155,6 +156,7 @@ export default function Calculator({ settings }: { settings: Settings }) {
         </main>
       </div>
       <ActivityBeacon cit={vehicle?.cit ?? ''} precio={precio} />
+      <HelpButton />
       {mes && <PrintDoc vehicle={vehicle} precio={precio} mes={mes} quote={quote} expenses={expenses} />}
     </>
   );
