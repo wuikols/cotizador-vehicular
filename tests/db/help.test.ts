@@ -28,3 +28,23 @@ it('el administrador los lee y los marca resueltos, pero no cambia su texto', as
   expect((await db.from('mensajes').select('resuelto')).data).toEqual([{ resuelto: true }]);
   expect((await admin.from('mensajes').update({ mensaje: 'otro' }).gt('id', 0)).error).not.toBeNull();
 });
+
+it('las imágenes solo las sube el servidor y solo las ve el administrador', async () => {
+  const path = 'prueba.png';
+  const png = new Blob([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], { type: 'image/png' });
+  const bucket = db.storage.from('ayuda');
+  await bucket.remove([path]);
+  expect((await bucket.upload(path, png)).error).toBeNull();
+  try {
+    const other = await signedIn('otro@prueba.test', false);
+    for (const client of [anonClient(), other]) {
+      expect((await client.storage.from('ayuda').upload('intruso.png', png)).error).not.toBeNull();
+      expect((await client.storage.from('ayuda').download(path)).error).not.toBeNull();
+      expect((await client.storage.from('ayuda').createSignedUrl(path, 60)).error).not.toBeNull();
+    }
+    const admin = await signedIn('admin@prueba.test', true);
+    expect((await admin.storage.from('ayuda').createSignedUrl(path, 60)).error).toBeNull();
+  } finally {
+    await bucket.remove([path, 'intruso.png']);
+  }
+});

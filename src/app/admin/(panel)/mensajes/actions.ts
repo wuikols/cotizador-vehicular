@@ -9,6 +9,9 @@ export interface StoredMessage {
   contacto: string;
   mensaje: string;
   resuelto: boolean;
+  imagen: string | null;
+  /** Enlace temporal a la imagen, solo para la sesión del administrador. */
+  imagenUrl: string | null;
 }
 
 /** null significa que no hay sesión de administrador. */
@@ -17,12 +20,18 @@ export async function getMessages(): Promise<StoredMessage[] | null> {
   if (!admin) return null;
   const { data, error } = await admin.supabase
     .from('mensajes')
-    .select('id, creado_en, nombre, contacto, mensaje, resuelto')
+    .select('id, creado_en, nombre, contacto, mensaje, resuelto, imagen')
     .order('resuelto')
     .order('id', { ascending: false })
     .limit(300);
   if (error) throw new Error(error.message);
-  return data;
+  const paths = data.flatMap((m) => (m.imagen ? [m.imagen as string] : []));
+  const urls = new Map<string | null, string>();
+  if (paths.length) {
+    const { data: signed } = await admin.supabase.storage.from('ayuda').createSignedUrls(paths, 3600);
+    for (const item of signed ?? []) if (item.signedUrl) urls.set(item.path, item.signedUrl);
+  }
+  return data.map((m) => ({ ...m, imagenUrl: urls.get(m.imagen) ?? null }) as StoredMessage);
 }
 
 export async function countPending(): Promise<number | null> {

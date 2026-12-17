@@ -36,3 +36,38 @@ test('un vendedor pide ayuda y el administrador la recibe y la resuelve', async 
   await expect(page.getByRole('button', { name: 'Reabrir' })).toBeVisible();
   await expect(page.getByTestId('mensajes-pendientes')).toHaveCount(0);
 });
+
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGO4uSAaK2IYWhIA1ut1AfKzStIAAAAASUVORK5CYII=', 'base64');
+
+test('rechaza un archivo que dice ser imagen y no lo es', async ({ request }) => {
+  const response = await request.post('/api/ayuda', {
+    multipart: { nombre: 'Ana', contacto: 'x', mensaje: 'x', imagen: { name: 'foto.png', mimeType: 'image/png', buffer: Buffer.from('<html>') } },
+  });
+  expect(response.status()).toBe(400);
+  expect((await serviceClient().from('mensajes').select()).data).toHaveLength(0);
+});
+
+test('un vendedor adjunta una imagen y el administrador la ve', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Ayuda' }).click();
+  const dialog = page.getByRole('dialog', { name: '¿Necesitas ayuda?' });
+  await dialog.getByLabel('Nombre').fill('Ana');
+  await dialog.getByLabel('WhatsApp o correo').fill('912345678');
+  await dialog.getByLabel('Mensaje').fill('Te mando la captura');
+  await dialog.locator('input[type=file]').setInputFiles({ name: 'captura.png', mimeType: 'image/png', buffer: PNG });
+  await expect(dialog.getByRole('button', { name: 'Quitar imagen' })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Enviar' }).click();
+  await expect(dialog.getByText('Mensaje enviado')).toBeVisible();
+
+  await page.goto('/admin/login');
+  await page.getByLabel('Usuario').fill('admin@prueba.test');
+  await page.getByLabel('Clave').fill(TEST_PASSWORD);
+  await page.getByRole('button', { name: 'Ingresar' }).click();
+  await expect(page).toHaveURL(/parametros$/);
+  await page.goto('/admin/mensajes');
+  const image = page.getByRole('img', { name: 'Imagen adjunta de Ana' });
+  await expect(image).toBeVisible();
+  await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+  const bucket = serviceClient().storage.from('ayuda');
+  await bucket.remove(((await bucket.list()).data ?? []).map((f) => f.name));
+});

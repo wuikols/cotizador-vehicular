@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { MESSAGES_CHANGED } from '@/components/PendingBadge';
 import { contactLink } from '@/lib/help';
 import { getMessages, setResolved, type StoredMessage } from './actions';
@@ -11,12 +11,24 @@ const when = (iso: string) =>
 export default function MessageList() {
   const [messages, setMessages] = useState<StoredMessage[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Cada consulta firma enlaces nuevos; se conserva el anterior para no descargar las imágenes cada 15 s.
+  const urls = useRef(new Map<string, { url: string; at: number }>());
 
   const load = useCallback(
     () =>
       getMessages()
         .then((result) => {
-          setMessages(result);
+          setMessages(
+            result?.map((m) => {
+              if (!m.imagen || !m.imagenUrl) return m;
+              let known = urls.current.get(m.imagen);
+              if (!known || Date.now() - known.at > 1_800_000) {
+                known = { url: m.imagenUrl, at: Date.now() };
+                urls.current.set(m.imagen, known);
+              }
+              return { ...m, imagenUrl: known.url };
+            }) ?? null,
+          );
           setError(result ? null : 'Tu sesión terminó. Vuelve a ingresar.');
         })
         .catch(() => setError('No se pudo actualizar. Se reintenta solo.')),
@@ -49,6 +61,12 @@ export default function MessageList() {
               <time dateTime={message.creado_en}>{when(message.creado_en)}</time>
             </header>
             <p>{message.mensaje}</p>
+            {message.imagenUrl && (
+              <a className="message-image" href={message.imagenUrl} target="_blank" rel="noopener noreferrer">
+                {/* eslint-disable-next-line @next/next/no-img-element -- enlace firmado y temporal */}
+                <img src={message.imagenUrl} alt={`Imagen adjunta de ${message.nombre}`} />
+              </a>
+            )}
             <footer>
               <span>{message.contacto}</span>
               {link && (
